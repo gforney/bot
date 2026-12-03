@@ -52,7 +52,6 @@ if [ -z "$history" ]; then
 fi
 
 if [ -z "$body_only" ]; then
-  printf '## Smokebot Summary\n\n---\n\n'
   printf '### Status - %s\n\n' "$(date)"
   printf '%s\n' "$history" | head -n 1 | format_status
 
