@@ -35,8 +35,6 @@ format_status() {
     printf "%s **%s**\n\n", icon, $1
     printf "- [SMV Revision: %s](https://github.com/firemodels/smv/commit/%s)\n", $5, $4
     if ($2 != "") printf "- SMV Revision date: %s\n", $2
-    if ($9 != "") printf "- Total time: %s s\n", $9
-    if ($10 != "") printf "- Host: %s\n", $10
     print ""
   }'
 }
@@ -58,12 +56,7 @@ if [ -z "$body_only" ]; then
   printf '### Status - %s\n\n' "$(date)"
   printf '%s\n' "$history" | head -n 1 | format_status
 
-  printf '### Time History\n\n'
-  printf '| SMV revision | Total time (s) |\n| --- | ---: |\n'
-  printf '%s\n' "$history" | awk -F ';' '$9 != "" {
-    printf "| [%s](https://github.com/firemodels/smv/commit/%s) | %s |\n", $5, $4, $9
-  }'
-  printf '\n### Status History\n\n'
+  printf '### Status History\n\n'
 fi
 
 printf '%s\n' "$history" | format_status
