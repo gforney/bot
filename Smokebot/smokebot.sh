@@ -544,7 +544,7 @@ archive_timing_stats()
   TOTAL_SMV_TIMES=`tail -1 smv_timing_stats.csv`
   if [[ "$UPLOADRESULTS" == "1" ]] && [[ "$USER" == "firebot" ]]; then
     cd $smokebotdir
-    ./smvstatus_updatepub.sh $REPOROOT/webpages $WEBBRANCH
+    ./status_updatewiki.sh $REPOROOT/smvwiki
   fi
 }
 
