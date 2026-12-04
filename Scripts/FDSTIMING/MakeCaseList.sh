@@ -2,21 +2,23 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n] (default MPI processes: 1)\n' "$0" >&2
   exit 2
 }
 
 queue=
 case_file=
-while getopts ':q:c:' option; do
+mpi_processes=1
+while getopts ':q:c:p:' option; do
   case $option in
     q) queue=$OPTARG ;;
     c) case_file=$OPTARG ;;
+    p) mpi_processes=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && -n "$queue" && "$case_file" == *.fds ]] || usage
+[[ $# -eq 0 && -n "$queue" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ ! -f "$case_file" || ! -r "$case_file" ]]; then
   printf 'Cannot read case file %s\n' "$case_file" >&2
   exit 1
@@ -69,8 +71,8 @@ for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
   mv -fT -- "$case_temp" "$dest"
   case_temp=
 
-  printf 'qfds.sh -e %q -q %q -d %q %q > %q 2>&1\n' \
-    "$app" "$queue" "$case_dir" "$chid.fds" "$log"
+  printf 'qfds.sh -e %q -q %q -p %q -d %q %q > %q 2>&1\n' \
+    "$app" "$queue" "$mpi_processes" "$case_dir" "$chid.fds" "$log"
 done >> "$run_script"
 
 chmod +x -- "$run_script"
