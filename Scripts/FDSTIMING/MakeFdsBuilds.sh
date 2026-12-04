@@ -43,7 +43,7 @@ mkdir -p -- "$log_dir"
 
 submit_build() {
   local queue=$1 day_number=$2 job_id
-  local log_file="$log_dir/slurm-%j.out"
+  local log_file="$log_dir/slurm-%j_${day_number}.out"
   shift 2
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$day_number" --cpus-per-task=4 \
     --output="$log_file" --error="$log_file" \
