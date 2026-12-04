@@ -21,8 +21,6 @@ shift "$((OPTIND - 1))"
 [[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" ]] || usage
 
 today=$(date +%F)
-epoch_date=2023-01-01
-epoch_seconds=$(date -u -d "$epoch_date" +%s)
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 fds_repo=$(cd -- "$script_dir/../../../fds" && pwd)
 source_root=${FIREMODELS:-$(dirname -- "$fds_repo")}
@@ -42,10 +40,10 @@ log_dir="$HOME/FDSAPPS"
 mkdir -p -- "$log_dir"
 
 submit_build() {
-  local queue=$1 day_number=$2 job_id
-  local log_file="$log_dir/slurm-%j_${day_number}.out"
-  shift 2
-  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$day_number" --cpus-per-task=4 \
+  local queue=$1 build_date=$3 job_id
+  local log_file="$log_dir/slurm-%j_${build_date}.out"
+  shift
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --cpus-per-task=4 \
     --output="$log_file" --error="$log_file" \
     /dev/stdin "$@" <<'BUILD_JOB'
 #!/bin/bash
@@ -125,9 +123,9 @@ mv -fT -- "$app_temp" "$output_dir/$app_name"
 printf 'Saved %s\n' "$output_dir/$app_name"
 BUILD_JOB
   ); then
-    printf 'Submitted buildfds_%s for %s as Slurm job %s\n' "$day_number" "$2" "$job_id"
+    printf 'Submitted buildfds_%s as Slurm job %s\n' "$build_date" "$job_id"
   else
-    printf 'Submission failed for buildfds_%s (%s).\n' "$day_number" "$2" >&2
+    printf 'Submission failed for buildfds_%s.\n' "$build_date" >&2
     return 1
   fi
 }
@@ -136,17 +134,10 @@ JOB_SCRIPT
 
   for ((job = 0; job < njobs; job++)); do
     ndays=$((job * skip))
-    date_fields=$(date -u -d "$today $ndays days ago" '+%F %s')
-    read -r build_date build_seconds <<< "$date_fields"
-    if (( build_seconds < epoch_seconds )); then
-      printf 'Build date %s is before the earliest supported date %s.\n' "$build_date" "$epoch_date" >&2
-      exit 1
-    fi
-    printf -v day_number '%04d' "$(((build_seconds - epoch_seconds) / 86400))"
+    build_date=$(date -u -d "$today $ndays days ago" +%F)
     revision=$head
     if (( job > 0 )); then
-      revision=$(awk -v day="$build_date" -v epoch="$epoch_date" '
-        $1 < epoch { next }
+      revision=$(awk -v day="$build_date" '
         $1 == day && (!exact || $2 <= earliest) {
           earliest = $2
           exact = $3
@@ -159,11 +150,11 @@ JOB_SCRIPT
         END { print (exact ? exact : previous) }
       ' <<< "$history")
       if [[ -z "$revision" ]]; then
-        printf 'No FDS revision between %s and %s in the first-parent history.\n' "$epoch_date" "$build_date" >&2
+        printf 'No FDS revision on or before %s in the first-parent history.\n' "$build_date" >&2
         exit 1
       fi
     fi
-    printf 'submit_build %q %q %q %q %q || submission_failed=1\n' "$queue" "$day_number" "$source_root" "$build_date" "$revision"
+    printf 'submit_build %q %q %q %q || submission_failed=1\n' "$queue" "$source_root" "$build_date" "$revision"
   done
   printf '%s\n' 'exit "$submission_failed"'
 } > "$run_script"
