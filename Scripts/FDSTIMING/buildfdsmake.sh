@@ -32,9 +32,9 @@ trap 'rm -f -- "$run_script"' EXIT
   printf '%s\n' '#!/bin/bash' 'set -euo pipefail' ''
   cat <<'JOB_SCRIPT'
 submit_build() {
-  local queue=$1 ndays=$2
+  local queue=$1 ndays=$2 job_id
   shift 2
-  sbatch --partition="$queue" --job-name="buildfds_$ndays" --cpus-per-task=4 \
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$ndays" --cpus-per-task=4 \
     /dev/stdin "$@" "$ndays" <<'BUILD_JOB'
 #!/bin/bash
 set -euo pipefail
@@ -103,7 +103,14 @@ install -m 755 -- "fds_$target" "$app_temp"
 mv -fT -- "$app_temp" "$output_dir/fds_$ndays"
 printf 'Saved %s\n' "$output_dir/fds_$ndays"
 BUILD_JOB
+  ); then
+    printf 'Submitted buildfds_%s for %s as Slurm job %s\n' "$ndays" "$2" "$job_id"
+  else
+    printf 'Submission failed for buildfds_%s (%s).\n' "$ndays" "$2" >&2
+    return 1
+  fi
 }
+submission_failed=0
 JOB_SCRIPT
 
   for ndays in "${offsets[@]}"; do
@@ -124,10 +131,12 @@ JOB_SCRIPT
         exit 1
       fi
     fi
-    printf 'submit_build %q %q %q %q %q\n' "$queue" "$ndays" "$fds_repo" "$build_date" "$revision"
+    printf 'submit_build %q %q %q %q %q || submission_failed=1\n' "$queue" "$ndays" "$fds_repo" "$build_date" "$revision"
   done
+  printf '%s\n' 'exit "$submission_failed"'
 } > "$run_script"
 
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
+printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "${#offsets[@]}"
