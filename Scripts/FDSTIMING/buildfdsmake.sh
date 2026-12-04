@@ -74,6 +74,7 @@ while :; do
     fi
     exec {slot_fd}>&-
     if (( lock_status != 75 )); then
+      printf 'Could not lock build slot %s on %s.\n' "$slot" "$node" >&2
       exit "$lock_status"
     fi
   done
@@ -93,9 +94,12 @@ printf 'Build workspace %s\n' "$build_root"
 
 printf 'Building FDS for %s at %s\n' "$build_date" "$revision"
 (
-  flock -s 9
+  flock -s 9 || {
+    printf 'Could not acquire a shared lock on %s/.fds_base.lock.\n' "$scratch_dir" >&2
+    exit 1
+  }
   cp -a -- "$scratch_dir/fds_base" "$checkout"
-) 9>>"$scratch_dir/.fds_base.lock"
+) 9<>"$scratch_dir/.fds_base.lock"
 git -C "$checkout" checkout --detach "$revision"
 
 # Library build scripts modify their source checkouts and install under FIREMODELS.
@@ -169,7 +173,10 @@ scratch_dir="$HOME/FDS_BUILD_SCRATCH"
 mkdir -p -- "$scratch_dir"
 base_dir="$scratch_dir/fds_base"
 (
-  flock -x 9
+  flock -x 9 || {
+    printf 'Could not acquire an exclusive lock on %s/.fds_base.lock.\n' "$scratch_dir" >&2
+    exit 1
+  }
   if [[ ! -e "$base_dir" && ! -L "$base_dir" ]]; then
     staging_dir=$(mktemp -d -- "$scratch_dir/.fds_base.XXXXXX")
     trap 'rm -rf -- "$staging_dir"' EXIT
@@ -187,7 +194,7 @@ base_dir="$scratch_dir/fds_base"
     git -C "$base_dir" fetch --no-auto-gc --tags "$fds_repo" "$head:refs/fds-builds/$head"
     git -C "$base_dir" checkout --detach "$head"
   fi
-) 9>>"$scratch_dir/.fds_base.lock"
+) 9<>"$scratch_dir/.fds_base.lock"
 
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
