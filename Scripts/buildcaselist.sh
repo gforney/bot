@@ -30,20 +30,27 @@ fi
 case_name=${case_file##*/}
 case_name=${case_name%.fds}
 
+run_script=$(mktemp -- .runcases.sh.XXXXXX)
+case_temp=
+trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
+printf '%s\n' '#/bin/bash' > "$run_script"
+
 shopt -s nullglob
 for app in "$apps_dir"/fds_*; do
   day_number=${app##*/fds_}
   [[ -f "$app" && -x "$app" && "$day_number" =~ ^[0-9]+$ ]] || continue
 
   chid="$case_name$day_number"
-  dest="$apps_dir/$chid.fds"
+  case_dir="$apps_dir/$chid"
+  dest="$case_dir/$chid.fds"
+  log="$apps_dir/${chid}_slurm.out"
   if [[ "$case_file" -ef "$dest" ]]; then
     printf 'Generated case would overwrite the input file: %s\n' "$dest" >&2
     exit 1
   fi
 
-  temp=$(mktemp -- "$apps_dir/.runcases.XXXXXX")
-  trap 'rm -f -- "$temp"' EXIT
+  mkdir -p -- "$case_dir"
+  case_temp=$(mktemp -- "$case_dir/.runcases.XXXXXX")
   perl -0777 -e '
     my ($chid, $path) = @ARGV;
     open my $input, "<:raw", $path or die "Cannot read $path: $!\n";
@@ -58,9 +65,14 @@ for app in "$apps_dir"/fds_*; do
       (?: \x27(?:[^\x27]|\x27\x27)*\x27 | "(?:[^"]|"")*" )
     }{$1\x27$chid\x27}imx or die "Cannot find CHID in &HEAD of $path\n";
     print $case;
-  ' -- "$chid" "$case_file" > "$temp"
-  mv -fT -- "$temp" "$dest"
-  trap - EXIT
+  ' -- "$chid" "$case_file" > "$case_temp"
+  mv -fT -- "$case_temp" "$dest"
+  case_temp=
 
-  printf 'qfds.sh -e %q -q %q -d %q %q\n' "$app" "$queue" "$apps_dir" "$chid.fds"
-done
+  printf 'qfds.sh -e %q -q %q -D %q %q > %q 2>&1\n' \
+    "$app" "$queue" "$case_dir" "$chid.fds" "$log"
+done >> "$run_script"
+
+chmod +x -- "$run_script"
+mv -fT -- "$run_script" runcases.sh
+trap - EXIT
