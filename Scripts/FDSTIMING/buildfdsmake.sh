@@ -75,13 +75,16 @@ while :; do
   sleep 5
 done
 
-build_root=$(mktemp -d -- "${SLURM_TMPDIR:-${TMPDIR:-/tmp}}/fds-build.XXXXXX")
+scratch_dir="$HOME/FDS_BUILD_SCRATCH"
+mkdir -p -- "$scratch_dir"
+build_root=$(mktemp -d -- "$scratch_dir/fds-build.XXXXXX")
 app_temp=
 trap 'rm -rf -- "$build_root"; rm -f -- ${app_temp:+"$app_temp"}' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 export FIREMODELS="$build_root"
 checkout="$FIREMODELS/fds"
+printf 'Build workspace %s\n' "$build_root"
 
 printf 'Building FDS for %s at %s\n' "$build_date" "$revision"
 git clone --shared --no-checkout -- "$fds_repo" "$checkout"
