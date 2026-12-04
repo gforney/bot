@@ -40,8 +40,13 @@ log_dir="$HOME/FDSAPPS"
 mkdir -p -- "$log_dir"
 
 submit_build() {
-  local queue=$1 build_date=$3 job_id
+  local queue=$1 build_date=$3 app_name=$5 job_id
   local log_file="$log_dir/slurm-%j_${build_date}.out"
+  local app_path="$log_dir/$app_name"
+  if [[ -f "$app_path" && -x "$app_path" ]]; then
+    printf 'Skipping existing executable %s\n' "$app_path"
+    return 0
+  fi
   shift
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --cpus-per-task=4 \
     --output="$log_file" --error="$log_file" \
@@ -55,6 +60,7 @@ revision=$3
 app_name=$4
 target=impi_intel_linux
 output_dir="$HOME/FDSAPPS"
+app_path="$output_dir/$app_name"
 failure_marker="$output_dir/${app_name}_failed.txt"
 build_root=
 app_temp=
@@ -95,6 +101,11 @@ while :; do
   sleep 5
 done
 
+if [[ -f "$app_path" && -x "$app_path" ]]; then
+  printf 'Skipping existing executable %s\n' "$app_path"
+  exit 0
+fi
+
 scratch_dir="$HOME/FDS_BUILD_SCRATCH"
 mkdir -p -- "$scratch_dir"
 build_root=$(mktemp -d -- "$scratch_dir/fds-build.XXXXXX")
@@ -131,10 +142,10 @@ test -x "fds_$target"
 mkdir -p -- "$output_dir"
 app_temp=$(mktemp -- "$output_dir/.$app_name.XXXXXX")
 install -m 755 -- "fds_$target" "$app_temp"
-mv -fT -- "$app_temp" "$output_dir/$app_name"
+mv -fT -- "$app_temp" "$app_path"
 app_temp=
 rm -f -- "$failure_marker"
-printf 'Saved %s\n' "$output_dir/$app_name"
+printf 'Saved %s\n' "$app_path"
 BUILD_JOB
   ); then
     printf 'Submitted buildfds_%s as Slurm job %s\n' "$build_date" "$job_id"
