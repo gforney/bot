@@ -69,7 +69,7 @@ for app in "$apps_dir"/fds_*; do
   mv -fT -- "$case_temp" "$dest"
   case_temp=
 
-  printf 'qfds.sh -e %q -q %q -D %q %q > %q 2>&1\n' \
+  printf 'qfds.sh -e %q -q %q -d %q %q > %q 2>&1\n' \
     "$app" "$queue" "$case_dir" "$chid.fds" "$log"
 done >> "$run_script"
 
