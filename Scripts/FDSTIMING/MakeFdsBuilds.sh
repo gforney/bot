@@ -21,7 +21,7 @@ shift "$((OPTIND - 1))"
 [[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" ]] || usage
 
 today=$(date +%F)
-epoch_date=2026-01-01
+epoch_date=2023-01-01
 epoch_seconds=$(date -u -d "$epoch_date" +%s)
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 fds_repo=$(cd -- "$script_dir/../../../fds" && pwd)
@@ -142,7 +142,7 @@ JOB_SCRIPT
       printf 'Build date %s is before the earliest supported date %s.\n' "$build_date" "$epoch_date" >&2
       exit 1
     fi
-    day_number=$(((build_seconds - epoch_seconds) / 86400))
+    printf -v day_number '%04d' "$(((build_seconds - epoch_seconds) / 86400))"
     revision=$head
     if (( job > 0 )); then
       revision=$(awk -v day="$build_date" -v epoch="$epoch_date" '
