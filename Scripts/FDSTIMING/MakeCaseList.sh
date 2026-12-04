@@ -36,9 +36,9 @@ trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
 printf '%s\n' '#/bin/bash' > "$run_script"
 
 shopt -s nullglob
-for app in "$apps_dir"/fds_*; do
-  day_number=${app##*/fds_}
-  [[ -f "$app" && -x "$app" && "$day_number" =~ ^[0-9]+$ ]] || continue
+for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
+  day_number=${app##*/fds}
+  [[ -f "$app" && -x "$app" ]] || continue
 
   chid="$case_name$day_number"
   case_dir="$apps_dir/$chid"

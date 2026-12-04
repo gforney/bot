@@ -47,14 +47,13 @@ submit_build() {
   shift 2
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$day_number" --cpus-per-task=4 \
     --output="$log_file" --error="$log_file" \
-    /dev/stdin "$@" "$day_number" <<'BUILD_JOB'
+    /dev/stdin "$@" <<'BUILD_JOB'
 #!/bin/bash
 set -euo pipefail
 
 source_root=$1
 build_date=$2
 revision=$3
-day_number=$4
 target=impi_intel_linux
 output_dir="$HOME/FDSAPPS"
 
@@ -106,6 +105,7 @@ printf 'Building FDS for %s at %s\n' "$build_date" "$revision"
   done
 ) 9<>"$scratch_dir/.fds_base.lock"
 git -C "$checkout" checkout --detach "$revision"
+app_name=$(git -C "$checkout" show -s --format=fds%cd --date=format:%y%j HEAD)
 
 for library in hypre sundials; do
   if [[ ! -d "$FIREMODELS/$library" && -d "$source_root/libs/$library" ]]; then
@@ -119,10 +119,10 @@ cd -- "$checkout/Build/$target"
 
 test -x "fds_$target"
 mkdir -p -- "$output_dir"
-app_temp=$(mktemp -- "$output_dir/.fds_$day_number.XXXXXX")
+app_temp=$(mktemp -- "$output_dir/.$app_name.XXXXXX")
 install -m 755 -- "fds_$target" "$app_temp"
-mv -fT -- "$app_temp" "$output_dir/fds_$day_number"
-printf 'Saved %s\n' "$output_dir/fds_$day_number"
+mv -fT -- "$app_temp" "$output_dir/$app_name"
+printf 'Saved %s\n' "$output_dir/$app_name"
 BUILD_JOB
   ); then
     printf 'Submitted buildfds_%s for %s as Slurm job %s\n' "$day_number" "$2" "$job_id"
