@@ -2,28 +2,32 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n ndays [-n ndays ...] -q queue\n' "$0" >&2
+  printf 'Usage: %s -n njobs -s skip -q queue\n' "$0" >&2
   exit 2
 }
 
-offsets=()
+njobs=
+skip=
 queue=
-while getopts ':n:q:' option; do
+while getopts ':n:s:q:' option; do
   case $option in
-    n)
-      [[ $OPTARG =~ ^[0-9]+$ ]] || usage
-      offsets+=("$OPTARG")
-      ;;
+    n) njobs=$OPTARG ;;
+    s) skip=$OPTARG ;;
     q) queue=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && ${#offsets[@]} -gt 0 && -n "$queue" ]] || usage
+[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" ]] || usage
 
+today=$(date +%F)
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 fds_repo=$(cd -- "$script_dir/../../../fds" && pwd)
 head=$(git -C "$fds_repo" rev-parse --verify HEAD)
+if (( njobs > 1 )); then
+  history=$(git -C "$fds_repo" log --first-parent --format='%cd %ct %H' \
+    --date=format-local:%F "$head")
+fi
 
 run_script=$(mktemp -- .buildfdsrevs.sh.XXXXXX)
 trap 'rm -f -- "$run_script"' EXIT
@@ -113,21 +117,25 @@ BUILD_JOB
 submission_failed=0
 JOB_SCRIPT
 
-  for ndays in "${offsets[@]}"; do
-    build_date=$(date -d "$ndays days ago" +%F)
+  for ((job = 0; job < njobs; job++)); do
+    ndays=$((job * skip))
+    build_date=$(date -d "$today $ndays days ago" +%F)
     revision=$head
-    if [[ ! "$ndays" =~ ^0+$ ]]; then
-      revision=$(git -C "$fds_repo" log --first-parent --format='%cd %ct %H' \
-        --date=format-local:%F "$head" |
-        awk -v day="$build_date" '
-          $1 == day && (!revision || $2 <= earliest) {
-            earliest = $2
-            revision = $3
-          }
-          END { print revision }
-        ')
+    if (( job > 0 )); then
+      revision=$(awk -v day="$build_date" '
+        $1 == day && (!exact || $2 <= earliest) {
+          earliest = $2
+          exact = $3
+        }
+        $1 < day && (!previous || $1 > previous_day || ($1 == previous_day && $2 > latest)) {
+          previous_day = $1
+          latest = $2
+          previous = $3
+        }
+        END { print (exact ? exact : previous) }
+      ' <<< "$history")
       if [[ -z "$revision" ]]; then
-        printf 'No FDS revision on %s in the first-parent history.\n' "$build_date" >&2
+        printf 'No FDS revision on or before %s in the first-parent history.\n' "$build_date" >&2
         exit 1
       fi
     fi
@@ -139,4 +147,4 @@ JOB_SCRIPT
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
-printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "${#offsets[@]}"
+printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$njobs"
