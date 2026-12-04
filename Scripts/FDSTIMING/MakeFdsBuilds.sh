@@ -52,8 +52,25 @@ set -euo pipefail
 source_root=$1
 build_date=$2
 revision=$3
+app_name=$4
 target=impi_intel_linux
 output_dir="$HOME/FDSAPPS"
+failure_marker="$output_dir/${app_name}_failed.txt"
+build_root=
+app_temp=
+
+finish_build() {
+  local status=$?
+  if (( status != 0 )); then
+    : > "$failure_marker" || printf 'Could not write failure marker %s\n' "$failure_marker" >&2
+  fi
+  rm -rf -- ${build_root:+"$build_root"} || :
+  rm -f -- ${app_temp:+"$app_temp"} || :
+  exit "$status"
+}
+trap finish_build EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Hold one of four node-local slots until the job exits.
 node=${SLURMD_NODENAME:-$(hostname)}
@@ -81,10 +98,6 @@ done
 scratch_dir="$HOME/FDS_BUILD_SCRATCH"
 mkdir -p -- "$scratch_dir"
 build_root=$(mktemp -d -- "$scratch_dir/fds-build.XXXXXX")
-app_temp=
-trap 'rm -rf -- "$build_root"; rm -f -- ${app_temp:+"$app_temp"}' EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 export FIREMODELS="$build_root"
 checkout="$FIREMODELS/fds"
 printf 'Build workspace %s\n' "$build_root"
@@ -103,7 +116,6 @@ printf 'Building FDS for %s at %s\n' "$build_date" "$revision"
   done
 ) 9<>"$scratch_dir/.fds_base.lock"
 git -C "$checkout" checkout --detach "$revision"
-app_name=$(git -C "$checkout" show -s --format=fds%cd --date=format:%y%j HEAD)
 
 for library in hypre sundials; do
   if [[ ! -d "$FIREMODELS/$library" && -d "$source_root/libs/$library" ]]; then
@@ -120,6 +132,8 @@ mkdir -p -- "$output_dir"
 app_temp=$(mktemp -- "$output_dir/.$app_name.XXXXXX")
 install -m 755 -- "fds_$target" "$app_temp"
 mv -fT -- "$app_temp" "$output_dir/$app_name"
+app_temp=
+rm -f -- "$failure_marker"
 printf 'Saved %s\n' "$output_dir/$app_name"
 BUILD_JOB
   ); then
@@ -154,7 +168,8 @@ JOB_SCRIPT
         exit 1
       fi
     fi
-    printf 'submit_build %q %q %q %q || submission_failed=1\n' "$queue" "$source_root" "$build_date" "$revision"
+    app_name=$(git -C "$fds_repo" show -s --format=fds%cd --date=format:%y%j "$revision")
+    printf 'submit_build %q %q %q %q %q || submission_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
   done
   printf '%s\n' 'exit "$submission_failed"'
 } > "$run_script"
