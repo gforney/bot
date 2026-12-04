@@ -58,6 +58,28 @@ target=impi_intel_linux
 output_dir="$HOME/FDSAPPS"
 export FIREMODELS="${FIREMODELS:-$(dirname -- "$fds_repo")}"
 
+# Hold one of four node-local slots until the job exits.
+node=${SLURMD_NODENAME:-$(hostname)}
+lock_dir="/tmp/fds-build-$UID-$node"
+(umask 077; mkdir -p -- "$lock_dir")
+command -v flock >/dev/null || { echo 'FDS builds require flock.' >&2; exit 1; }
+
+while :; do
+  for slot in 1 2 3 4; do
+    exec {slot_fd}>>"$lock_dir/slot-$slot"
+    if flock -n -E 75 "$slot_fd"; then
+      break 2
+    else
+      lock_status=$?
+    fi
+    exec {slot_fd}>&-
+    if (( lock_status != 75 )); then
+      exit "$lock_status"
+    fi
+  done
+  sleep 5
+done
+
 build_root=$(mktemp -d)
 app_temp=
 trap 'rm -rf -- "$build_root"; rm -f -- ${app_temp:+"$app_temp"}' EXIT
