@@ -25,6 +25,7 @@ epoch_date=2026-01-01
 epoch_seconds=$(date -u -d "$epoch_date" +%s)
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 fds_repo=$(cd -- "$script_dir/../../../fds" && pwd)
+source_root=${FIREMODELS:-$(dirname -- "$fds_repo")}
 head=$(git -C "$fds_repo" rev-parse --verify HEAD)
 if (( njobs > 1 )); then
   history=$(git -C "$fds_repo" log --first-parent --format='%cd %ct %H' \
@@ -50,13 +51,12 @@ submit_build() {
 #!/bin/bash
 set -euo pipefail
 
-fds_repo=$1
+source_root=$1
 build_date=$2
 revision=$3
 day_number=$4
 target=impi_intel_linux
 output_dir="$HOME/FDSAPPS"
-source_root=${FIREMODELS:-$(dirname -- "$fds_repo")}
 
 # Hold one of four node-local slots until the job exits.
 node=${SLURMD_NODENAME:-$(hostname)}
@@ -99,16 +99,16 @@ printf 'Building FDS for %s at %s\n' "$build_date" "$revision"
     exit 1
   }
   cp -a -- "$scratch_dir/fds_base" "$checkout"
+  for library in hypre sundials; do
+    if [[ -d "$source_root/$library" ]]; then
+      cp -a -- "$scratch_dir/${library}_base" "$FIREMODELS/$library"
+    fi
+  done
 ) 9<>"$scratch_dir/.fds_base.lock"
 git -C "$checkout" checkout --detach "$revision"
 
-# Library build scripts modify their source checkouts and install under FIREMODELS.
-for dependency in hypre:master sundials:main; do
-  library=${dependency%:*}
-  branch=${dependency#*:}
-  if [[ -d "$source_root/$library" ]]; then
-    git clone --shared --branch "$branch" -- "$source_root/$library" "$FIREMODELS/$library"
-  elif [[ -d "$source_root/libs/$library" ]]; then
+for library in hypre sundials; do
+  if [[ ! -d "$FIREMODELS/$library" && -d "$source_root/libs/$library" ]]; then
     mkdir -p -- "$FIREMODELS/libs"
     cp -aL -- "$source_root/libs/$library" "$FIREMODELS/libs/"
   fi
@@ -163,12 +163,12 @@ JOB_SCRIPT
         exit 1
       fi
     fi
-    printf 'submit_build %q %q %q %q %q || submission_failed=1\n' "$queue" "$day_number" "$fds_repo" "$build_date" "$revision"
+    printf 'submit_build %q %q %q %q %q || submission_failed=1\n' "$queue" "$day_number" "$source_root" "$build_date" "$revision"
   done
   printf '%s\n' 'exit "$submission_failed"'
 } > "$run_script"
 
-# Keep the base stable while jobs copy it, and retain commits pinned by earlier runs.
+# Keep the bases stable while jobs copy them, and retain pinned FDS commits.
 scratch_dir="$HOME/FDS_BUILD_SCRATCH"
 mkdir -p -- "$scratch_dir"
 base_dir="$scratch_dir/fds_base"
@@ -177,9 +177,9 @@ base_dir="$scratch_dir/fds_base"
     printf 'Could not acquire an exclusive lock on %s/.fds_base.lock.\n' "$scratch_dir" >&2
     exit 1
   }
+  staging_dir=$(mktemp -d -- "$scratch_dir/.prepare-bases.XXXXXX")
+  trap 'rm -rf -- "$staging_dir"' EXIT
   if [[ ! -e "$base_dir" && ! -L "$base_dir" ]]; then
-    staging_dir=$(mktemp -d -- "$scratch_dir/.fds_base.XXXXXX")
-    trap 'rm -rf -- "$staging_dir"' EXIT
     git clone --shared --no-checkout -- "$fds_repo" "$staging_dir/fds_base"
     printf '%s\n' '/Build/' '/Source/' |
       git -C "$staging_dir/fds_base" sparse-checkout set --no-cone --stdin
@@ -194,6 +194,26 @@ base_dir="$scratch_dir/fds_base"
     git -C "$base_dir" fetch --no-auto-gc --tags "$fds_repo" "$head:refs/fds-builds/$head"
     git -C "$base_dir" checkout --detach "$head"
   fi
+
+  for dependency in hypre:master sundials:main; do
+    library=${dependency%:*}
+    branch=${dependency#*:}
+    library_repo="$source_root/$library"
+    library_base="$scratch_dir/${library}_base"
+    [[ -d "$library_repo" ]] || continue
+
+    if [[ ! -e "$library_base" && ! -L "$library_base" ]]; then
+      git clone --shared --branch "$branch" -- "$library_repo" "$staging_dir/$library"
+      mv -T -- "$staging_dir/$library" "$library_base"
+    else
+      if [[ ! -d "$library_base/.git" || ! "$(git -C "$library_base" remote get-url origin)" -ef "$library_repo" ]]; then
+        printf 'Library base at %s does not match %s.\n' "$library_base" "$library_repo" >&2
+        exit 1
+      fi
+      git -C "$library_base" fetch --no-auto-gc --tags origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+      git -C "$library_base" checkout -B "$branch" "refs/remotes/origin/$branch"
+    fi
+  done
 ) 9<>"$scratch_dir/.fds_base.lock"
 
 chmod +x -- "$run_script"
