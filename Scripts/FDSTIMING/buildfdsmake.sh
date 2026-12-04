@@ -92,7 +92,10 @@ checkout="$FIREMODELS/fds"
 printf 'Build workspace %s\n' "$build_root"
 
 printf 'Building FDS for %s at %s\n' "$build_date" "$revision"
-git clone --shared --no-checkout -- "$fds_repo" "$checkout"
+(
+  flock -s 9
+  cp -a -- "$scratch_dir/fds_base" "$checkout"
+) 9>>"$scratch_dir/.fds_base.lock"
 git -C "$checkout" checkout --detach "$revision"
 
 # Library build scripts modify their source checkouts and install under FIREMODELS.
@@ -160,6 +163,31 @@ JOB_SCRIPT
   done
   printf '%s\n' 'exit "$submission_failed"'
 } > "$run_script"
+
+# Keep the base stable while jobs copy it, and retain commits pinned by earlier runs.
+scratch_dir="$HOME/FDS_BUILD_SCRATCH"
+mkdir -p -- "$scratch_dir"
+base_dir="$scratch_dir/fds_base"
+(
+  flock -x 9
+  if [[ ! -e "$base_dir" && ! -L "$base_dir" ]]; then
+    staging_dir=$(mktemp -d -- "$scratch_dir/.fds_base.XXXXXX")
+    trap 'rm -rf -- "$staging_dir"' EXIT
+    git clone --shared --no-checkout -- "$fds_repo" "$staging_dir/fds_base"
+    printf '%s\n' '/Build/' '/Source/' |
+      git -C "$staging_dir/fds_base" sparse-checkout set --no-cone --stdin
+    git -C "$staging_dir/fds_base" checkout --detach "$head"
+    git -C "$staging_dir/fds_base" update-ref "refs/fds-builds/$head" "$head"
+    mv -T -- "$staging_dir/fds_base" "$base_dir"
+  else
+    if [[ ! -d "$base_dir/.git" || ! "$(git -C "$base_dir" remote get-url origin)" -ef "$fds_repo" ]]; then
+      printf 'FDS base at %s does not match %s.\n' "$base_dir" "$fds_repo" >&2
+      exit 1
+    fi
+    git -C "$base_dir" fetch --no-auto-gc --tags "$fds_repo" "$head:refs/fds-builds/$head"
+    git -C "$base_dir" checkout --detach "$head"
+  fi
+) 9>>"$scratch_dir/.fds_base.lock"
 
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
