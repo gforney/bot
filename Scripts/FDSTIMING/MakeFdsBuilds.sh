@@ -2,12 +2,12 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs -s skip -q queue\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q queue (default skip: 1)\n' "$0" >&2
   exit 2
 }
 
 njobs=
-skip=
+skip=1
 queue=
 while getopts ':n:s:q:' option; do
   case $option in
