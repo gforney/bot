@@ -37,10 +37,15 @@ trap 'rm -f -- "$run_script"' EXIT
 {
   printf '%s\n' '#!/bin/bash' 'set -euo pipefail' ''
   cat <<'JOB_SCRIPT'
+log_dir="$HOME/FDSAPPS"
+mkdir -p -- "$log_dir"
+
 submit_build() {
   local queue=$1 day_number=$2 job_id
+  local log_file="$log_dir/slurm-%j.out"
   shift 2
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$day_number" --cpus-per-task=4 \
+    --output="$log_file" --error="$log_file" \
     /dev/stdin "$@" "$day_number" <<'BUILD_JOB'
 #!/bin/bash
 set -euo pipefail
