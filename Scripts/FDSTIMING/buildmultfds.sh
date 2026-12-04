@@ -10,7 +10,7 @@ fi
 napps=$1
 nskip=$2
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
-fds_repo="$script_dir/../../fds"
+fds_repo="$script_dir/../../../fds"
 output_dir="$HOME/FDSAPPS"
 target=impi_intel_linux
 head=$(git -C "$fds_repo" rev-parse --verify HEAD)
