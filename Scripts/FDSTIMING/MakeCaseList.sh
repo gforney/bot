@@ -2,35 +2,40 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n] (default MPI processes: 1)\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n] [-d apps_dir] (defaults: MPI processes=1, apps_dir=$HOME/FDSAPPS)\n' "$0" >&2
   exit 2
 }
 
 queue=
 case_file=
 mpi_processes=1
-while getopts ':q:c:p:' option; do
+apps_dir="$HOME/FDSAPPS"
+while getopts ':q:c:p:d:' option; do
   case $option in
     q) queue=$OPTARG ;;
     c) case_file=$OPTARG ;;
     p) mpi_processes=$OPTARG ;;
+    d) apps_dir=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && -n "$queue" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ ]] || usage
+[[ $# -eq 0 && -n "$queue" && -n "$apps_dir" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ ! -f "$case_file" || ! -r "$case_file" ]]; then
   printf 'Cannot read case file %s\n' "$case_file" >&2
   exit 1
 fi
 
-apps_dir="$HOME/FDSAPPS"
 if [[ ! -d "$apps_dir" ]]; then
   printf 'FDS application directory does not exist: %s\n' "$apps_dir" >&2
   exit 1
 fi
+# Keep paths in runcases.sh valid when it is run from another directory.
+[[ "$apps_dir" = /* ]] || apps_dir="$PWD/$apps_dir"
 case_name=${case_file##*/}
 case_name=${case_name%.fds}
+case_root="$apps_dir/${case_name^^}"
+mkdir -p -- "$case_root"
 
 run_script=$(mktemp -- .runcases.sh.XXXXXX)
 case_temp=
@@ -43,7 +48,7 @@ for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
   [[ -f "$app" && -x "$app" ]] || continue
 
   chid="$case_name$day_number"
-  case_dir="$apps_dir/$chid"
+  case_dir="$case_root/$chid"
   dest="$case_dir/$chid.fds"
   log="$apps_dir/${chid}_slurm.out"
   if [[ "$case_file" -ef "$dest" ]]; then
