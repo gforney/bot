@@ -48,7 +48,7 @@ submit_build() {
     return 0
   fi
   shift
-  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --cpus-per-task=4 \
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
     --output="$log_file" --error="$log_file" \
     /dev/stdin "$@" <<'BUILD_JOB'
 #!/bin/bash
@@ -77,29 +77,6 @@ finish_build() {
 trap finish_build EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-
-# Hold one of four node-local slots until the job exits.
-node=${SLURMD_NODENAME:-$(hostname)}
-lock_dir="/tmp/fds-build-$UID-$node"
-(umask 077; mkdir -p -- "$lock_dir")
-command -v flock >/dev/null || { echo 'FDS builds require flock.' >&2; exit 1; }
-
-while :; do
-  for slot in 1 2 3 4; do
-    exec {slot_fd}>>"$lock_dir/slot-$slot"
-    if flock -n -E 75 "$slot_fd"; then
-      break 2
-    else
-      lock_status=$?
-    fi
-    exec {slot_fd}>&-
-    if (( lock_status != 75 )); then
-      printf 'Could not lock build slot %s on %s.\n' "$slot" "$node" >&2
-      exit "$lock_status"
-    fi
-  done
-  sleep 5
-done
 
 if [[ -f "$app_path" && -x "$app_path" ]]; then
   printf 'Skipping existing executable %s\n' "$app_path"
