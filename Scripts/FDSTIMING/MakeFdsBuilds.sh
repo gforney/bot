@@ -2,23 +2,28 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q queue (default skip: 1)\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q queue [-d output_dir] (defaults: skip=1, output_dir=$HOME/FDSAPS)\n' "$0" >&2
   exit 2
 }
 
 njobs=
 skip=1
 queue=
-while getopts ':n:s:q:' option; do
+output_dir="$HOME/FDSAPS"
+while getopts ':n:s:q:d:' option; do
   case $option in
     n) njobs=$OPTARG ;;
     s) skip=$OPTARG ;;
     q) queue=$OPTARG ;;
+    d) output_dir=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" ]] || usage
+[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" ]] || usage
+
+# Resolve paths relative to the directory where this script is run.
+[[ "$output_dir" = /* ]] || output_dir="$PWD/$output_dir"
 
 today=$(date +%F)
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
@@ -35,14 +40,14 @@ trap 'rm -f -- "$run_script"' EXIT
 
 {
   printf '%s\n' '#!/bin/bash' 'set -euo pipefail' ''
+  printf 'output_dir=%q\n' "$output_dir"
   cat <<'JOB_SCRIPT'
-log_dir="$HOME/FDSAPPS"
-mkdir -p -- "$log_dir"
+mkdir -p -- "$output_dir"
 
 submit_build() {
   local queue=$1 build_date=$3 app_name=$5 job_id
-  local log_file="$log_dir/slurm-%j_${build_date}.out"
-  local app_path="$log_dir/$app_name"
+  local log_file="$output_dir/slurm-%j_${build_date}.out"
+  local app_path="$output_dir/$app_name"
   if [[ -f "$app_path" && -x "$app_path" ]]; then
     printf 'Skipping existing executable %s\n' "$app_path"
     return 0
@@ -50,7 +55,7 @@ submit_build() {
   shift
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
     --output="$log_file" --error="$log_file" \
-    /dev/stdin "$@" <<'BUILD_JOB'
+    /dev/stdin "$@" "$output_dir" <<'BUILD_JOB'
 #!/bin/bash
 set -euo pipefail
 
@@ -59,7 +64,7 @@ build_date=$2
 revision=$3
 app_name=$4
 target=impi_intel_linux
-output_dir="$HOME/FDSAPPS"
+output_dir=$5
 app_path="$output_dir/$app_name"
 failure_marker="$output_dir/${app_name}_failed.txt"
 build_root=
