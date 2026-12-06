@@ -63,7 +63,7 @@ dispatch_build() {
 }
 
 run_build() {
-  local app_path="$output_dir/APPS/$5"
+  local app_path="$output_dir/FDSS/$5"
   if [[ -f "$app_path" && -x "$app_path" ]]; then
     printf 'Skipping existing executable %s\n' "$app_path"
     return 0
@@ -78,7 +78,7 @@ revision=$3
 app_name=$4
 target=impi_intel_linux
 output_dir=$5
-apps_dir="$output_dir/APPS"
+apps_dir="$output_dir/FDSS"
 app_path="$apps_dir/$app_name"
 failure_marker="$output_dir/${app_name}_failed.txt"
 build_root=
