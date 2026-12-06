@@ -45,13 +45,14 @@ fi
 [[ "$apps_dir" = /* ]] || apps_dir="$PWD/$apps_dir"
 case_name=${case_file##*/}
 case_name=${case_name%.fds}
+fds_dir="$apps_dir/FDSS"
 case_root="$apps_dir/${case_name^^}"
 
 run_script=$(mktemp -- "$(dirname -- "$output_script")/.runcases.sh.XXXXXX")
 case_temp=
 trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
 printf '%s\n' '#!/bin/bash' 'set -o pipefail' > "$run_script"
-printf 'max_jobs=%q\n\n' "$max_jobs" >> "$run_script"
+printf 'FDSDIR=%q\nCASEDIR=%q\nmax_jobs=%q\n\n' "$fds_dir" "$case_root" "$max_jobs" >> "$run_script"
 cat >> "$run_script" <<'RUN_HEADER'
 wait_for_slurm_slot() {
   local job_count
@@ -71,7 +72,7 @@ RUN_HEADER
 
 shopt -s nullglob
 found_app=0
-for app in "$apps_dir"/FDSS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
+for app in "$fds_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   [[ -f "$app" && -x "$app" ]] || continue
   date_suffix=${app##*/fds}
   found_app=1
@@ -79,7 +80,6 @@ for app in "$apps_dir"/FDSS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   chid="$case_name$date_suffix"
   case_dir="$case_root/$chid"
   dest="$case_dir/$chid.fds"
-  log="$case_root/${chid}_slurm.out"
   if [[ "$case_file" -ef "$dest" ]]; then
     printf 'Generated case would overwrite the input file: %s\n' "$dest" >&2
     exit 1
@@ -106,12 +106,15 @@ for app in "$apps_dir"/FDSS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   case_temp=
 
   printf '%s\n' 'wait_for_slurm_slot || exit 1'
-  printf '%q ' qfds.sh -j TM_ -e "$app" -q "$queue" -p "$mpi_processes" "${node_options[@]}" -d "$case_dir" "$chid.fds"
-  printf '> %q 2>&1\n' "$log"
+  printf 'qfds.sh -j TM_ -e "$FDSDIR"/%q -q %q -p %q ' "${app##*/}" "$queue" "$mpi_processes"
+  if (( ${#node_options[@]} )); then
+    printf '%q ' "${node_options[@]}"
+  fi
+  printf -- '-d "$CASEDIR"/%q %q > "$CASEDIR"/%q 2>&1\n' "$chid" "$chid.fds" "${chid}_slurm.out"
 done >> "$run_script"
 
 if (( ! found_app )); then
-  printf 'No executable FDS apps found in %s (expected names like fds_26_339).\n' "$apps_dir/FDSS" >&2
+  printf 'No executable FDS apps found in %s (expected names like fds_26_339).\n' "$fds_dir" >&2
   exit 1
 fi
 
