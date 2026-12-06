@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n] [-d apps_dir] (defaults: MPI processes=1, apps_dir=$HOME/FDSAPPS)\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] (defaults: MPI processes=1, apps_dir=$HOME/FDSAPPS)\n' "$0" >&2
   exit 2
 }
 
@@ -10,11 +10,13 @@ queue=
 case_file=
 mpi_processes=1
 apps_dir="$HOME/FDSAPPS"
-while getopts ':q:c:p:d:' option; do
+node_options=()
+while getopts ':q:c:p:n:d:' option; do
   case $option in
     q) queue=$OPTARG ;;
     c) case_file=$OPTARG ;;
-    p) mpi_processes=$OPTARG ;;
+    p) mpi_processes=$OPTARG ; node_options=() ;;
+    n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
     d) apps_dir=$OPTARG ;;
     *) usage ;;
   esac
@@ -77,8 +79,8 @@ for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
   mv -fT -- "$case_temp" "$dest"
   case_temp=
 
-  printf 'qfds.sh -e %q -q %q -p %q -d %q %q > %q 2>&1\n' \
-    "$app" "$queue" "$mpi_processes" "$case_dir" "$chid.fds" "$log"
+  printf '%q ' qfds.sh -e "$app" -q "$queue" -p "$mpi_processes" "${node_options[@]}" -d "$case_dir" "$chid.fds"
+  printf '> %q 2>&1\n' "$log"
 done >> "$run_script"
 
 if (( ! found_app )); then
