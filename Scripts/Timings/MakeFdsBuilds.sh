@@ -2,21 +2,19 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s (-n ndates | -N num) [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS, maxjobs=40)\n' "$0" >&2
-  printf '%s\n' '-n checks ndates dates. -N selects num unique builds.' >&2
+  printf 'Usage: %s -n ndates [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS, maxjobs=40)\n' "$0" >&2
+  printf '%s\n' '-n selects one build per date, starting today.' >&2
   exit 2
 }
 
 njobs=
-unique_jobs=
 skip=1
 queue=
 output_dir="$HOME/TIMINGS"
 max_jobs=40
-while getopts ':n:N:s:q:d:M:' option; do
+while getopts ':n:s:q:d:M:' option; do
   case $option in
-    n) [[ "$OPTARG" =~ ^[1-9][0-9]*$ ]] || usage; njobs=$OPTARG ;;
-    N) [[ "$OPTARG" =~ ^[1-9][0-9]*$ ]] || usage; unique_jobs=$OPTARG ;;
+    n) njobs=$OPTARG ;;
     s) skip=$OPTARG ;;
     q) queue=$OPTARG ;;
     d) output_dir=$OPTARG ;;
@@ -25,12 +23,7 @@ while getopts ':n:N:s:q:d:M:' option; do
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
-if [[ -n "$unique_jobs" ]]; then
-  [[ -z "$njobs" ]] || usage
-  njobs=$unique_jobs
-fi
-[[ -n "$njobs" ]] || usage
+[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ "$queue" == local ]]; then
   printf 'Local builds are no longer supported. Specify a Slurm queue with -q.\n' >&2
   exit 2
@@ -44,10 +37,7 @@ script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 fds_repo=$(cd -- "$script_dir/../../../fds" && pwd)
 source_root=${FIREMODELS:-$(dirname -- "$fds_repo")}
 head=$(git -C "$fds_repo" rev-parse --verify HEAD)
-if (( njobs > 1 )); then
-  history=$(git -C "$fds_repo" log --first-parent --format='%cd %ct %H' \
-    --date=format-local:%F "$head")
-fi
+history=$(git -C "$fds_repo" log --first-parent --format='%ct %H' "$head")
 
 run_script=$(mktemp -- .buildfdsrevs.sh.XXXXXX)
 trap 'rm -f -- "$run_script"' EXIT
@@ -107,7 +97,7 @@ target=impi_intel_linux
 output_dir=$5
 apps_dir="$output_dir/FDSS"
 app_path="$apps_dir/$app_name"
-failure_marker="$output_dir/${app_name}_failed.txt"
+failure_marker="$apps_dir/FDS_${app_name#fds_}_failed"
 build_root=
 app_temp=
 
@@ -174,39 +164,16 @@ BUILD_JOB
 build_failed=0
 JOB_SCRIPT
 
-  declare -A scheduled_apps=()
-  build_count=0
-
-  for ((job = 0; (unique_jobs ? build_count : job) < njobs; job++)); do
+  for ((job = 0; job < njobs; job++)); do
     ndays=$((job * skip))
-    build_date=$(date -u -d "$today $ndays days ago" +%F)
-    revision=$head
-    if (( job > 0 )); then
-      revision=$(awk -v day="$build_date" '
-        $1 == day && (!exact || $2 <= earliest) {
-          earliest = $2
-          exact = $3
-        }
-        $1 < day && (!previous || $1 > previous_day || ($1 == previous_day && $2 > latest)) {
-          previous_day = $1
-          latest = $2
-          previous = $3
-        }
-        END { print (exact ? exact : previous) }
-      ' <<< "$history")
-      if [[ -z "$revision" ]]; then
-        printf 'No FDS revision on or before %s in the first-parent history.\n' "$build_date" >&2
-        if [[ -n "$unique_jobs" ]]; then
-          printf 'Requested %s unique FDS builds, but only found %s with a %s-day skip.\n' "$unique_jobs" "$build_count" "$skip" >&2
-        fi
-        exit 1
-      fi
+    day_fields=$(date -d "$today 00:00 $ndays days ago" '+%F fds_%y_%j %s')
+    read -r build_date app_name day_start <<< "$day_fields"
+    # Use the first-parent revision available at local midnight on the build date.
+    revision=$(awk -v cutoff="$day_start" '$1 <= cutoff { print $2; exit }' <<< "$history")
+    if [[ -z "$revision" ]]; then
+      printf 'No FDS revision available at the start of %s in the first-parent history.\n' "$build_date" >&2
+      exit 1
     fi
-    app_name=$(git -C "$fds_repo" show -s --format=fds_%cd --date=format:%y_%j "$revision")
-    # Multiple dates can select the same executable.
-    [[ -z "${scheduled_apps[$app_name]:-}" ]] || continue
-    scheduled_apps[$app_name]=1
-    build_count=$((build_count + 1))
     printf 'run_build %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
   done
   printf '%s\n' 'exit "$build_failed"'
@@ -263,4 +230,4 @@ base_dir="$scratch_dir/fds_base"
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
-printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$build_count"
+printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$njobs"
