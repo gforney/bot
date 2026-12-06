@@ -53,7 +53,7 @@ submit_build() {
     return 0
   fi
   shift
-  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=32 \
     --output="$log_file" --error="$log_file" \
     /dev/stdin "$@" "$output_dir" <<'BUILD_JOB'
 #!/bin/bash
