@@ -256,8 +256,7 @@ chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
 if [[ "$queue" == local ]]; then
-  printf 'Running buildfdsrevs.sh with up to four local builds at a time.\n'
-  ./buildfdsrevs.sh
+  printf 'Generated buildfdsrevs.sh for up to four concurrent local builds.\n'
 else
   printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$njobs"
 fi
