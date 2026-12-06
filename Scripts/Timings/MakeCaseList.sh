@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS)\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS, scriptname=runcases.sh)\n' "$0" >&2
   exit 2
 }
 
@@ -10,21 +10,28 @@ queue=
 case_file=
 mpi_processes=1
 apps_dir="$HOME/TIMINGS"
+output_script=runcases.sh
 node_options=()
-while getopts ':q:c:p:n:d:' option; do
+while getopts ':q:c:p:n:d:o:' option; do
   case $option in
     q) queue=$OPTARG ;;
     c) case_file=$OPTARG ;;
     p) mpi_processes=$OPTARG ; node_options=() ;;
     n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
     d) apps_dir=$OPTARG ;;
+    o) output_script=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && -n "$queue" && -n "$apps_dir" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ ]] || usage
+[[ $# -eq 0 && -n "$queue" && -n "$apps_dir" && -n "$output_script" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ ! -f "$case_file" || ! -r "$case_file" ]]; then
   printf 'Cannot read case file %s\n' "$case_file" >&2
+  exit 1
+fi
+
+if [[ "$case_file" -ef "$output_script" ]]; then
+  printf 'Output script would overwrite the input file: %s\n' "$output_script" >&2
   exit 1
 fi
 
@@ -32,13 +39,13 @@ if [[ ! -d "$apps_dir" ]]; then
   printf 'FDS application directory does not exist: %s\n' "$apps_dir" >&2
   exit 1
 fi
-# Keep paths in runcases.sh valid when it is run from another directory.
+# Keep paths in the generated script valid when it is run from another directory.
 [[ "$apps_dir" = /* ]] || apps_dir="$PWD/$apps_dir"
 case_name=${case_file##*/}
 case_name=${case_name%.fds}
 case_root="$apps_dir/${case_name^^}"
 
-run_script=$(mktemp -- .runcases.sh.XXXXXX)
+run_script=$(mktemp -- "$(dirname -- "$output_script")/.runcases.sh.XXXXXX")
 case_temp=
 trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
 printf '%s\n' '#!/bin/bash' > "$run_script"
@@ -89,5 +96,5 @@ if (( ! found_app )); then
 fi
 
 chmod +x -- "$run_script"
-mv -fT -- "$run_script" runcases.sh
+mv -fT -- "$run_script" "$output_script"
 trap - EXIT
