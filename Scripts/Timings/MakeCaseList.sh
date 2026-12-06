@@ -106,7 +106,7 @@ for app in "$fds_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   case_temp=
 
   printf '%s\n' 'wait_for_slurm_slot || exit 1'
-  printf 'qfds.sh -j TM_ -e "$FDSDIR"/%q -q %q -p %q ' "${app##*/}" "$queue" "$mpi_processes"
+  printf 'qfds.sh -j TM_ -e "$FDSDIR"/%q -t -q %q -p %q ' "${app##*/}" "$queue" "$mpi_processes"
   if (( ${#node_options[@]} )); then
     printf '%q ' "${node_options[@]}"
   fi
