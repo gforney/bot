@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q queue|local [-d output_dir] (defaults: skip=1, output_dir=$HOME/TIMINGS)\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q slurm_queue [-d output_dir] (defaults: skip=1, output_dir=$HOME/TIMINGS)\n' "$0" >&2
   exit 2
 }
 
@@ -21,6 +21,10 @@ while getopts ':n:s:q:d:' option; do
 done
 shift "$((OPTIND - 1))"
 [[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" ]] || usage
+if [[ "$queue" == local ]]; then
+  printf 'Local builds are no longer supported. Specify a Slurm queue with -q.\n' >&2
+  exit 2
+fi
 
 # Resolve paths relative to the directory where this script is run.
 [[ "$output_dir" = /* ]] || output_dir="$PWD/$output_dir"
@@ -47,11 +51,6 @@ mkdir -p -- "$output_dir"
 dispatch_build() {
   local queue=$1 build_date=$3 app_name=$5 job_id
   shift
-  if [[ "$queue" == local ]]; then
-    bash -s -- "$@" "$output_dir"
-    return $?
-  fi
-
   local log_file="$output_dir/slurm-%j_${build_date}_${app_name##*_}.out"
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=32 \
     --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir"
@@ -64,7 +63,7 @@ dispatch_build() {
 }
 
 run_build() {
-  local app_path="$output_dir/$5"
+  local app_path="$output_dir/APPS/$5"
   if [[ -f "$app_path" && -x "$app_path" ]]; then
     printf 'Skipping existing executable %s\n' "$app_path"
     return 0
@@ -79,7 +78,8 @@ revision=$3
 app_name=$4
 target=impi_intel_linux
 output_dir=$5
-app_path="$output_dir/$app_name"
+apps_dir="$output_dir/APPS"
+app_path="$apps_dir/$app_name"
 failure_marker="$output_dir/${app_name}_failed.txt"
 build_root=
 app_temp=
@@ -135,8 +135,8 @@ cd -- "$checkout/Build/$target"
 ./make_fds.sh
 
 test -x "fds_$target"
-mkdir -p -- "$output_dir"
-app_temp=$(mktemp -- "$output_dir/.$app_name.XXXXXX")
+mkdir -p -- "$apps_dir"
+app_temp=$(mktemp -- "$apps_dir/.$app_name.XXXXXX")
 install -m 755 -- "fds_$target" "$app_temp"
 mv -fT -- "$app_temp" "$app_path"
 app_temp=
@@ -145,23 +145,6 @@ printf 'Saved %s\n' "$app_path"
 BUILD_JOB
 }
 build_failed=0
-build_pids=()
-
-wait_for_builds() {
-  local pid
-  for pid in "${build_pids[@]}"; do
-    wait "$pid" || build_failed=1
-  done
-  build_pids=()
-}
-
-start_local_build() {
-  run_build "$@" &
-  build_pids+=("$!")
-  if (( ${#build_pids[@]} == 4 )); then
-    wait_for_builds
-  fi
-}
 JOB_SCRIPT
 
   declare -A scheduled_apps=()
@@ -194,15 +177,8 @@ JOB_SCRIPT
     [[ -z "${scheduled_apps[$app_name]:-}" ]] || continue
     scheduled_apps[$app_name]=1
     build_count=$((build_count + 1))
-    if [[ "$queue" == local ]]; then
-      printf 'start_local_build %q %q %q %q %q\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
-    else
-      printf 'run_build %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
-    fi
+    printf 'run_build %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
   done
-  if [[ "$queue" == local ]]; then
-    printf '%s\n' 'wait_for_builds'
-  fi
   printf '%s\n' 'exit "$build_failed"'
 } > "$run_script"
 
@@ -257,8 +233,4 @@ base_dir="$scratch_dir/fds_base"
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
-if [[ "$queue" == local ]]; then
-  printf 'Generated buildfdsrevs.sh with %s local builds (up to four at a time).\n' "$build_count"
-else
-  printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$build_count"
-fi
+printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$build_count"

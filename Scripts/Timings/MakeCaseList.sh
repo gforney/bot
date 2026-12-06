@@ -52,9 +52,9 @@ printf '%s\n' '#!/bin/bash' > "$run_script"
 
 shopt -s nullglob
 found_app=0
-for app in "$apps_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
-  date_suffix=${app##*/fds}
+for app in "$apps_dir"/APPS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   [[ -f "$app" && -x "$app" ]] || continue
+  date_suffix=${app##*/fds}
   found_app=1
 
   chid="$case_name$date_suffix"
@@ -91,7 +91,7 @@ for app in "$apps_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
 done >> "$run_script"
 
 if (( ! found_app )); then
-  printf 'No executable FDS apps found in %s (expected names like fds_26_339).\n' "$apps_dir" >&2
+  printf 'No executable FDS apps found in %s (expected names like fds_26_339).\n' "$apps_dir/APPS" >&2
   exit 1
 fi
 
