@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q queue [-d output_dir] (defaults: skip=1, output_dir=$HOME/FDSAPPS)\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q queue|local [-d output_dir] (defaults: skip=1, output_dir=$HOME/FDSAPPS)\n' "$0" >&2
   exit 2
 }
 
@@ -44,18 +44,32 @@ trap 'rm -f -- "$run_script"' EXIT
   cat <<'JOB_SCRIPT'
 mkdir -p -- "$output_dir"
 
-submit_build() {
-  local queue=$1 build_date=$3 app_name=$5 job_id
+dispatch_build() {
+  local queue=$1 build_date=$3 job_id
+  shift
+  if [[ "$queue" == local ]]; then
+    bash -s -- "$@" "$output_dir"
+    return $?
+  fi
+
   local log_file="$output_dir/slurm-%j_${build_date}.out"
-  local app_path="$output_dir/$app_name"
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=32 \
+    --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir"
+  ); then
+    printf 'Submitted buildfds_%s as Slurm job %s\n' "$build_date" "$job_id"
+  else
+    printf 'Submission failed for buildfds_%s.\n' "$build_date" >&2
+    return 1
+  fi
+}
+
+run_build() {
+  local app_path="$output_dir/$5"
   if [[ -f "$app_path" && -x "$app_path" ]]; then
     printf 'Skipping existing executable %s\n' "$app_path"
     return 0
   fi
-  shift
-  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=32 \
-    --output="$log_file" --error="$log_file" \
-    /dev/stdin "$@" "$output_dir" <<'BUILD_JOB'
+  dispatch_build "$@" <<'BUILD_JOB'
 #!/bin/bash
 set -euo pipefail
 
@@ -129,15 +143,28 @@ app_temp=
 rm -f -- "$failure_marker"
 printf 'Saved %s\n' "$app_path"
 BUILD_JOB
-  ); then
-    printf 'Submitted buildfds_%s as Slurm job %s\n' "$build_date" "$job_id"
-  else
-    printf 'Submission failed for buildfds_%s.\n' "$build_date" >&2
-    return 1
+}
+build_failed=0
+build_pids=()
+
+wait_for_builds() {
+  local pid
+  for pid in "${build_pids[@]}"; do
+    wait "$pid" || build_failed=1
+  done
+  build_pids=()
+}
+
+start_local_build() {
+  run_build "$@" &
+  build_pids+=("$!")
+  if (( ${#build_pids[@]} == 4 )); then
+    wait_for_builds
   fi
 }
-submission_failed=0
 JOB_SCRIPT
+
+  declare -A scheduled_apps=()
 
   for ((job = 0; job < njobs; job++)); do
     ndays=$((job * skip))
@@ -162,9 +189,19 @@ JOB_SCRIPT
       fi
     fi
     app_name=$(git -C "$fds_repo" show -s --format=fds%cd --date=format:%y%j "$revision")
-    printf 'submit_build %q %q %q %q %q || submission_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
+    if [[ "$queue" == local ]]; then
+      # Multiple dates can select the same executable.
+      [[ -z "${scheduled_apps[$app_name]:-}" ]] || continue
+      scheduled_apps[$app_name]=1
+      printf 'start_local_build %q %q %q %q %q\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
+    else
+      printf 'run_build %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
+    fi
   done
-  printf '%s\n' 'exit "$submission_failed"'
+  if [[ "$queue" == local ]]; then
+    printf '%s\n' 'wait_for_builds'
+  fi
+  printf '%s\n' 'exit "$build_failed"'
 } > "$run_script"
 
 # Keep the bases stable while jobs copy them, and retain pinned FDS commits.
@@ -218,4 +255,9 @@ base_dir="$scratch_dir/fds_base"
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
-printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$njobs"
+if [[ "$queue" == local ]]; then
+  printf 'Running buildfdsrevs.sh with up to four local builds at a time.\n'
+  ./buildfdsrevs.sh
+else
+  printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$njobs"
+fi
