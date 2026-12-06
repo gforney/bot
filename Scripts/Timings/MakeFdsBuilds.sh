@@ -2,18 +2,21 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS, maxjobs=40)\n' "$0" >&2
+  printf 'Usage: %s (-n ndates | -N num) [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS, maxjobs=40)\n' "$0" >&2
+  printf '%s\n' '-n checks ndates dates. -N selects num unique builds.' >&2
   exit 2
 }
 
 njobs=
+unique_jobs=
 skip=1
 queue=
 output_dir="$HOME/TIMINGS"
 max_jobs=40
-while getopts ':n:s:q:d:M:' option; do
+while getopts ':n:N:s:q:d:M:' option; do
   case $option in
-    n) njobs=$OPTARG ;;
+    n) [[ "$OPTARG" =~ ^[1-9][0-9]*$ ]] || usage; njobs=$OPTARG ;;
+    N) [[ "$OPTARG" =~ ^[1-9][0-9]*$ ]] || usage; unique_jobs=$OPTARG ;;
     s) skip=$OPTARG ;;
     q) queue=$OPTARG ;;
     d) output_dir=$OPTARG ;;
@@ -22,7 +25,12 @@ while getopts ':n:s:q:d:M:' option; do
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
+[[ $# -eq 0 && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
+if [[ -n "$unique_jobs" ]]; then
+  [[ -z "$njobs" ]] || usage
+  njobs=$unique_jobs
+fi
+[[ -n "$njobs" ]] || usage
 if [[ "$queue" == local ]]; then
   printf 'Local builds are no longer supported. Specify a Slurm queue with -q.\n' >&2
   exit 2
@@ -49,7 +57,8 @@ trap 'rm -f -- "$run_script"' EXIT
   printf 'output_dir=%q\n' "$output_dir"
   printf 'max_jobs=%q\n' "$max_jobs"
   cat <<'JOB_SCRIPT'
-mkdir -p -- "$output_dir"
+apps_dir="$output_dir/FDSS"
+mkdir -p -- "$apps_dir"
 
 wait_for_slurm_slot() {
   local job_count
@@ -68,7 +77,7 @@ wait_for_slurm_slot() {
 dispatch_build() {
   local queue=$1 build_date=$3 app_name=$5 job_id
   shift
-  local log_file="$output_dir/slurm-%j_${build_date}_${app_name##*_}.out"
+  local log_file="$apps_dir/slurm-%j_${build_date}_${app_name##*_}.out"
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
     --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir"
   ); then
@@ -80,7 +89,7 @@ dispatch_build() {
 }
 
 run_build() {
-  local app_path="$output_dir/FDSS/$5"
+  local app_path="$apps_dir/$5"
   if [[ -f "$app_path" && -x "$app_path" ]]; then
     printf 'Skipping existing executable %s\n' "$app_path"
     return 0
@@ -168,7 +177,7 @@ JOB_SCRIPT
   declare -A scheduled_apps=()
   build_count=0
 
-  for ((job = 0; job < njobs; job++)); do
+  for ((job = 0; (unique_jobs ? build_count : job) < njobs; job++)); do
     ndays=$((job * skip))
     build_date=$(date -u -d "$today $ndays days ago" +%F)
     revision=$head
@@ -187,6 +196,9 @@ JOB_SCRIPT
       ' <<< "$history")
       if [[ -z "$revision" ]]; then
         printf 'No FDS revision on or before %s in the first-parent history.\n' "$build_date" >&2
+        if [[ -n "$unique_jobs" ]]; then
+          printf 'Requested %s unique FDS builds, but only found %s with a %s-day skip.\n' "$unique_jobs" "$build_count" "$skip" >&2
+        fi
         exit 1
       fi
     fi
