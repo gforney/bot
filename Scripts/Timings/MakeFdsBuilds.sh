@@ -45,14 +45,14 @@ trap 'rm -f -- "$run_script"' EXIT
 mkdir -p -- "$output_dir"
 
 dispatch_build() {
-  local queue=$1 build_date=$3 job_id
+  local queue=$1 build_date=$3 app_name=$5 job_id
   shift
   if [[ "$queue" == local ]]; then
     bash -s -- "$@" "$output_dir"
     return $?
   fi
 
-  local log_file="$output_dir/slurm-%j_${build_date}.out"
+  local log_file="$output_dir/slurm-%j_${build_date}_${app_name##*_}.out"
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=32 \
     --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir"
   ); then
