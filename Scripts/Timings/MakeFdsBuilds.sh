@@ -165,6 +165,7 @@ start_local_build() {
 JOB_SCRIPT
 
   declare -A scheduled_apps=()
+  build_count=0
 
   for ((job = 0; job < njobs; job++)); do
     ndays=$((job * skip))
@@ -189,10 +190,11 @@ JOB_SCRIPT
       fi
     fi
     app_name=$(git -C "$fds_repo" show -s --format=fds_%cd --date=format:%y_%j "$revision")
+    # Multiple dates can select the same executable.
+    [[ -z "${scheduled_apps[$app_name]:-}" ]] || continue
+    scheduled_apps[$app_name]=1
+    build_count=$((build_count + 1))
     if [[ "$queue" == local ]]; then
-      # Multiple dates can select the same executable.
-      [[ -z "${scheduled_apps[$app_name]:-}" ]] || continue
-      scheduled_apps[$app_name]=1
       printf 'start_local_build %q %q %q %q %q\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
     else
       printf 'run_build %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
@@ -256,7 +258,7 @@ chmod +x -- "$run_script"
 mv -fT -- "$run_script" buildfdsrevs.sh
 trap - EXIT
 if [[ "$queue" == local ]]; then
-  printf 'Generated buildfdsrevs.sh for up to four concurrent local builds.\n'
+  printf 'Generated buildfdsrevs.sh with %s local builds (up to four at a time).\n' "$build_count"
 else
-  printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$njobs"
+  printf 'Generated buildfdsrevs.sh with %s Slurm submissions.\n' "$build_count"
 fi
