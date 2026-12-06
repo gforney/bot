@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS, scriptname=runcases.sh)\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] [-M maxjobs] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS, scriptname=runcases.sh, maxjobs=40)\n' "$0" >&2
   exit 2
 }
 
@@ -12,7 +12,8 @@ mpi_processes=1
 apps_dir="$HOME/TIMINGS"
 output_script=runcases.sh
 node_options=()
-while getopts ':q:c:p:n:d:o:' option; do
+max_jobs=40
+while getopts ':q:c:p:n:d:o:M:' option; do
   case $option in
     q) queue=$OPTARG ;;
     c) case_file=$OPTARG ;;
@@ -20,11 +21,12 @@ while getopts ':q:c:p:n:d:o:' option; do
     n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
     d) apps_dir=$OPTARG ;;
     o) output_script=$OPTARG ;;
+    M) max_jobs=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && -n "$queue" && -n "$apps_dir" && -n "$output_script" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ ]] || usage
+[[ $# -eq 0 && -n "$queue" && -n "$apps_dir" && -n "$output_script" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ ! -f "$case_file" || ! -r "$case_file" ]]; then
   printf 'Cannot read case file %s\n' "$case_file" >&2
   exit 1
@@ -48,18 +50,17 @@ case_root="$apps_dir/${case_name^^}"
 run_script=$(mktemp -- "$(dirname -- "$output_script")/.runcases.sh.XXXXXX")
 case_temp=
 trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
-cat > "$run_script" <<'RUN_HEADER'
-#!/bin/bash
-set -o pipefail
-
+printf '%s\n' '#!/bin/bash' 'set -o pipefail' > "$run_script"
+printf 'max_jobs=%q\n\n' "$max_jobs" >> "$run_script"
+cat >> "$run_script" <<'RUN_HEADER'
 wait_for_slurm_slot() {
   local job_count
   while true; do
     if ! job_count=$(squeue --noheader --array --user="$(id -un)" --states=PENDING,RUNNING --format='%i' | wc -l); then
-      printf 'Cannot check the Slurm queue. Stopping case submissions.\n' >&2
+      printf 'Cannot check the Slurm queue. Stopping submissions.\n' >&2
       return 1
     fi
-    if (( job_count < 40 )); then
+    if (( job_count < max_jobs )); then
       return 0
     fi
     sleep 60 || return 1

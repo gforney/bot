@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q slurm_queue [-d output_dir] (defaults: skip=1, output_dir=$HOME/TIMINGS)\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS, maxjobs=40)\n' "$0" >&2
   exit 2
 }
 
@@ -10,17 +10,19 @@ njobs=
 skip=1
 queue=
 output_dir="$HOME/TIMINGS"
-while getopts ':n:s:q:d:' option; do
+max_jobs=40
+while getopts ':n:s:q:d:M:' option; do
   case $option in
     n) njobs=$OPTARG ;;
     s) skip=$OPTARG ;;
     q) queue=$OPTARG ;;
     d) output_dir=$OPTARG ;;
+    M) max_jobs=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" ]] || usage
+[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ "$queue" == local ]]; then
   printf 'Local builds are no longer supported. Specify a Slurm queue with -q.\n' >&2
   exit 2
@@ -45,8 +47,23 @@ trap 'rm -f -- "$run_script"' EXIT
 {
   printf '%s\n' '#!/bin/bash' 'set -euo pipefail' ''
   printf 'output_dir=%q\n' "$output_dir"
+  printf 'max_jobs=%q\n' "$max_jobs"
   cat <<'JOB_SCRIPT'
 mkdir -p -- "$output_dir"
+
+wait_for_slurm_slot() {
+  local job_count
+  while true; do
+    if ! job_count=$(squeue --noheader --array --user="$(id -un)" --states=PENDING,RUNNING --format='%i' | wc -l); then
+      printf 'Cannot check the Slurm queue. Stopping submissions.\n' >&2
+      return 1
+    fi
+    if (( job_count < max_jobs )); then
+      return 0
+    fi
+    sleep 60 || return 1
+  done
+}
 
 dispatch_build() {
   local queue=$1 build_date=$3 app_name=$5 job_id
@@ -68,6 +85,7 @@ run_build() {
     printf 'Skipping existing executable %s\n' "$app_path"
     return 0
   fi
+  wait_for_slurm_slot || exit 1
   dispatch_build "$@" <<'BUILD_JOB'
 #!/bin/bash
 set -euo pipefail
