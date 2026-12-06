@@ -35,17 +35,18 @@ fi
 case_name=${case_file##*/}
 case_name=${case_name%.fds}
 case_root="$apps_dir/${case_name^^}"
-mkdir -p -- "$case_root"
 
 run_script=$(mktemp -- .runcases.sh.XXXXXX)
 case_temp=
 trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
-printf '%s\n' '#/bin/bash' > "$run_script"
+printf '%s\n' '#!/bin/bash' > "$run_script"
 
 shopt -s nullglob
+found_app=0
 for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
   day_number=${app##*/fds}
   [[ -f "$app" && -x "$app" ]] || continue
+  found_app=1
 
   chid="$case_name$day_number"
   case_dir="$case_root/$chid"
@@ -79,6 +80,11 @@ for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
   printf 'qfds.sh -e %q -q %q -p %q -d %q %q > %q 2>&1\n' \
     "$app" "$queue" "$mpi_processes" "$case_dir" "$chid.fds" "$log"
 done >> "$run_script"
+
+if (( ! found_app )); then
+  printf 'No executable FDS apps found in %s (expected names like fds26339).\n' "$apps_dir" >&2
+  exit 1
+fi
 
 chmod +x -- "$run_script"
 mv -fT -- "$run_script" runcases.sh

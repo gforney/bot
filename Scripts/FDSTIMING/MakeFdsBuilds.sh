@@ -2,14 +2,14 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q queue [-d output_dir] (defaults: skip=1, output_dir=$HOME/FDSAPS)\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q queue [-d output_dir] (defaults: skip=1, output_dir=$HOME/FDSAPPS)\n' "$0" >&2
   exit 2
 }
 
 njobs=
 skip=1
 queue=
-output_dir="$HOME/FDSAPS"
+output_dir="$HOME/FDSAPPS"
 while getopts ':n:s:q:d:' option; do
   case $option in
     n) njobs=$OPTARG ;;
