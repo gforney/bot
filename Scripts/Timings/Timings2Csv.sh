@@ -2,11 +2,11 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s [-d DIR] -b basename -o file (default DIR: $HOME/FDSAPPS)\n' "$0" >&2
+  printf 'Usage: %s [-d DIR] -b basename -o file (default DIR: $HOME/TIMINGS)\n' "$0" >&2
   exit 2
 }
 
-runs_dir="$HOME/FDSAPPS"
+runs_dir="$HOME/TIMINGS"
 basename=
 output_file=
 while getopts ':d:b:o:' option; do
@@ -27,9 +27,10 @@ fi
 
 export LC_ALL=C
 shopt -s nullglob
-for run_dir in "$runs_dir/$basename"[0-9][0-9][0-9][0-9][0-9]; do
+for run_dir in "$runs_dir/${basename}_"[0-9][0-9]_[0-9][0-9][0-9]; do
   [[ -d "$run_dir" ]] || continue
-  yyddd=${run_dir: -5}
+  date_suffix=${run_dir: -6}
+  yyddd=${date_suffix/_/}
   for out_file in "$run_dir"/*.out; do
     [[ -f "$out_file" ]] || continue
     elapsed=$(awk '

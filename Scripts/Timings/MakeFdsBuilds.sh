@@ -2,14 +2,14 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n njobs [-s skip] -q queue|local [-d output_dir] (defaults: skip=1, output_dir=$HOME/FDSAPPS)\n' "$0" >&2
+  printf 'Usage: %s -n njobs [-s skip] -q queue|local [-d output_dir] (defaults: skip=1, output_dir=$HOME/TIMINGS)\n' "$0" >&2
   exit 2
 }
 
 njobs=
 skip=1
 queue=
-output_dir="$HOME/FDSAPPS"
+output_dir="$HOME/TIMINGS"
 while getopts ':n:s:q:d:' option; do
   case $option in
     n) njobs=$OPTARG ;;
@@ -188,7 +188,7 @@ JOB_SCRIPT
         exit 1
       fi
     fi
-    app_name=$(git -C "$fds_repo" show -s --format=fds%cd --date=format:%y%j "$revision")
+    app_name=$(git -C "$fds_repo" show -s --format=fds_%cd --date=format:%y_%j "$revision")
     if [[ "$queue" == local ]]; then
       # Multiple dates can select the same executable.
       [[ -z "${scheduled_apps[$app_name]:-}" ]] || continue

@@ -2,14 +2,14 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] (defaults: MPI processes=1, apps_dir=$HOME/FDSAPPS)\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS)\n' "$0" >&2
   exit 2
 }
 
 queue=
 case_file=
 mpi_processes=1
-apps_dir="$HOME/FDSAPPS"
+apps_dir="$HOME/TIMINGS"
 node_options=()
 while getopts ':q:c:p:n:d:' option; do
   case $option in
@@ -45,15 +45,15 @@ printf '%s\n' '#!/bin/bash' > "$run_script"
 
 shopt -s nullglob
 found_app=0
-for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
-  day_number=${app##*/fds}
+for app in "$apps_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
+  date_suffix=${app##*/fds}
   [[ -f "$app" && -x "$app" ]] || continue
   found_app=1
 
-  chid="$case_name$day_number"
+  chid="$case_name$date_suffix"
   case_dir="$case_root/$chid"
   dest="$case_dir/$chid.fds"
-  log="$apps_dir/${chid}_slurm.out"
+  log="$case_root/${chid}_slurm.out"
   if [[ "$case_file" -ef "$dest" ]]; then
     printf 'Generated case would overwrite the input file: %s\n' "$dest" >&2
     exit 1
@@ -84,7 +84,7 @@ for app in "$apps_dir"/fds[0-9][0-9][0-9][0-9][0-9]; do
 done >> "$run_script"
 
 if (( ! found_app )); then
-  printf 'No executable FDS apps found in %s (expected names like fds26339).\n' "$apps_dir" >&2
+  printf 'No executable FDS apps found in %s (expected names like fds_26_339).\n' "$apps_dir" >&2
   exit 1
 fi
 
