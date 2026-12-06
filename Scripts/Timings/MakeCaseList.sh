@@ -48,7 +48,25 @@ case_root="$apps_dir/${case_name^^}"
 run_script=$(mktemp -- "$(dirname -- "$output_script")/.runcases.sh.XXXXXX")
 case_temp=
 trap 'rm -f -- "$run_script" ${case_temp:+"$case_temp"}' EXIT
-printf '%s\n' '#!/bin/bash' > "$run_script"
+cat > "$run_script" <<'RUN_HEADER'
+#!/bin/bash
+set -o pipefail
+
+wait_for_slurm_slot() {
+  local job_count
+  while true; do
+    if ! job_count=$(squeue --noheader --array --user="$(id -un)" --states=PENDING,RUNNING --format='%i' | wc -l); then
+      printf 'Cannot check the Slurm queue. Stopping case submissions.\n' >&2
+      return 1
+    fi
+    if (( job_count < 40 )); then
+      return 0
+    fi
+    sleep 60 || return 1
+  done
+}
+
+RUN_HEADER
 
 shopt -s nullglob
 found_app=0
@@ -86,7 +104,8 @@ for app in "$apps_dir"/FDSS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   mv -fT -- "$case_temp" "$dest"
   case_temp=
 
-  printf '%q ' qfds.sh -e "$app" -q "$queue" -p "$mpi_processes" "${node_options[@]}" -d "$case_dir" "$chid.fds"
+  printf '%s\n' 'wait_for_slurm_slot || exit 1'
+  printf '%q ' qfds.sh -j TM_ -e "$app" -q "$queue" -p "$mpi_processes" "${node_options[@]}" -d "$case_dir" "$chid.fds"
   printf '> %q 2>&1\n' "$log"
 done >> "$run_script"
 
