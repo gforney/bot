@@ -2,31 +2,35 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n ndates [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS, maxjobs=40)\n' "$0" >&2
-  printf '%s\n' '-n selects one build per date, starting today.' >&2
+  printf 'Usage: %s -n ndates [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS/FDSndates, maxjobs=40)\n' "$0" >&2
+  printf '%s\n' '-n selects one build per date, starting today (e.g. -n 6 defaults to FDS006).' >&2
   exit 2
 }
 
 njobs=
 skip=1
 queue=
-output_dir="$HOME/TIMINGS"
+output_dir=
 max_jobs=40
 while getopts ':n:s:q:d:M:' option; do
   case $option in
     n) njobs=$OPTARG ;;
     s) skip=$OPTARG ;;
     q) queue=$OPTARG ;;
-    d) output_dir=$OPTARG ;;
+    d) [[ -n "$OPTARG" ]] || usage; output_dir=$OPTARG ;;
     M) max_jobs=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && -n "$output_dir" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
+[[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ "$queue" == local ]]; then
   printf 'Local builds are no longer supported. Specify a Slurm queue with -q.\n' >&2
   exit 2
+fi
+
+if [[ -z "$output_dir" ]]; then
+  printf -v output_dir '%s/TIMINGS/FDS%03d' "$HOME" "$njobs"
 fi
 
 # Resolve paths relative to the directory where this script is run.

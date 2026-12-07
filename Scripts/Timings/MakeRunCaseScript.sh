@@ -2,14 +2,15 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] [-M maxjobs] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS, scriptname=runcases.sh, maxjobs=40)\n' "$0" >&2
+  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] [-M maxjobs] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS/FDSndates, scriptname=runcases.sh, maxjobs=40)\n' "$0" >&2
+  printf '%s\n' 'The default uses the FDSndates directory with the newest executable.' >&2
   exit 2
 }
 
 queue=
 case_file=
 mpi_processes=1
-apps_dir="$HOME/TIMINGS"
+apps_dir=
 output_script=runcases.sh
 node_options=()
 max_jobs=40
@@ -19,14 +20,14 @@ while getopts ':q:c:p:n:d:o:M:' option; do
     c) case_file=$OPTARG ;;
     p) mpi_processes=$OPTARG ; node_options=() ;;
     n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
-    d) apps_dir=$OPTARG ;;
+    d) [[ -n "$OPTARG" ]] || usage; apps_dir=$OPTARG ;;
     o) output_script=$OPTARG ;;
     M) max_jobs=$OPTARG ;;
     *) usage ;;
   esac
 done
 shift "$((OPTIND - 1))"
-[[ $# -eq 0 && -n "$queue" && -n "$apps_dir" && -n "$output_script" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
+[[ $# -eq 0 && -n "$queue" && -n "$output_script" && "$case_file" == *.fds && "$mpi_processes" =~ ^[1-9][0-9]*$ && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
 if [[ ! -f "$case_file" || ! -r "$case_file" ]]; then
   printf 'Cannot read case file %s\n' "$case_file" >&2
   exit 1
@@ -35,6 +36,24 @@ fi
 if [[ "$case_file" -ef "$output_script" ]]; then
   printf 'Output script would overwrite the input file: %s\n' "$output_script" >&2
   exit 1
+fi
+
+shopt -s nullglob
+if [[ -z "$apps_dir" ]]; then
+  newest_app=
+  for app in "$HOME/TIMINGS"/FDS[0-9]*/FDSS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
+    [[ -f "$app" && -x "$app" ]] || continue
+    candidate=${app%/FDSS/*}
+    [[ "${candidate##*/}" =~ ^FDS[0-9]{3,}$ ]] || continue
+    if [[ -z "$newest_app" || "$app" -nt "$newest_app" ]]; then
+      newest_app=$app
+      apps_dir=$candidate
+    fi
+  done
+  if [[ -z "$apps_dir" ]]; then
+    printf 'No FDS executables found under %s. Specify a build directory with -d.\n' "$HOME/TIMINGS" >&2
+    exit 1
+  fi
 fi
 
 if [[ ! -d "$apps_dir" ]]; then
@@ -70,7 +89,6 @@ wait_for_slurm_slot() {
 
 RUN_HEADER
 
-shopt -s nullglob
 found_app=0
 for app in "$fds_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   [[ -f "$app" && -x "$app" ]] || continue
