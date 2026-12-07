@@ -2,12 +2,12 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 -i times.csv -o timeplot.png"
-  echo "  $0 creates a plot of fds run times"
+  echo "Usage: $0 -i Fds-Times.md -o timeplot.png"
+  echo "Creates a PNG plot of FDS run times."
   echo ""
   echo "Options:"
-  echo " -i times.csv    - csv file containing run times for cases that were run"
-  echo " -o timeplot.png - file containing plot of fds run times"
+  echo " -i Fds-Times.md  Markdown timing table from Times2Wiki.sh"
+  echo " -o timeplot.png Output PNG file"
   exit 2
 }
 
@@ -28,40 +28,49 @@ if [[ "$input_file" == "$output_file" || "$input_file" -ef "$output_file" ]]; th
 fi
 
 if ! python3 -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
-  printf 'Csv2Png.sh: Python 3 is required. Make python3 available on PATH.\n' >&2
+  printf 'Wiki2PngPlot.sh: Python 3 is required. Make python3 available on PATH.\n' >&2
   exit 1
 fi
 
 python3 - "$input_file" "$output_file" <<'PYTHON'
-import csv
 import math
 import sys
+from datetime import datetime
 
 try:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 except ImportError as error:
-    sys.exit(f"Csv2Png.sh: Matplotlib is required for python3 ({error}).")
+    sys.exit(f"Wiki2PngPlot.sh: Matplotlib is required for python3 ({error}).")
 
 input_file, output_file = sys.argv[1:]
 labels = []
 timings = []
 try:
-    with open(input_file, encoding="utf-8-sig", newline="") as source:
-        rows = csv.reader(source)
-        for row in rows:
-            if not row or all(not field.strip() for field in row):
+    with open(input_file, encoding="utf-8-sig") as source:
+        for line_number, line in enumerate(source, 1):
+            line = line.strip()
+            if not line:
                 continue
-            if len(row) < 2:
-                sys.exit(f"{input_file}:{rows.line_num}: expected two columns")
+            fields = [field.strip() for field in line.split("|")]
+            if len(fields) != 5 or fields[0] or fields[-1]:
+                sys.exit(f"{input_file}:{line_number}: expected a three-column Markdown table")
+            date, revision, time = fields[1:-1]
+            if (date, revision, time) in (("Date", "FDS revision", "Time (s)"), ("---", "---", "---:")):
+                continue
             try:
-                seconds = float(row[1])
+                seconds = float(time)
             except ValueError:
-                sys.exit(f"{input_file}:{rows.line_num}: invalid timing {row[1]!r}")
+                sys.exit(f"{input_file}:{line_number}: invalid timing {time!r}")
             if not math.isfinite(seconds):
-                sys.exit(f"{input_file}:{rows.line_num}: timing must be finite")
-            labels.append(row[0].strip())
+                sys.exit(f"{input_file}:{line_number}: timing must be finite")
+            year_format = "%y" if len(date.rsplit(" ", 1)[-1]) == 2 else "%Y"
+            try:
+                run_date = datetime.strptime(date, f"%b %d, {year_format}")
+            except ValueError:
+                sys.exit(f"{input_file}:{line_number}: invalid date {date!r}")
+            labels.append(f"{run_date.month}/{run_date.day}/{run_date.year % 100:02d}")
             timings.append(seconds)
 except OSError as error:
     sys.exit(str(error))
@@ -82,7 +91,7 @@ fig, ax = plt.subplots(figsize=(9, 4.5), layout="constrained")
 ax.plot(positions, timings, marker="o", markersize=4)
 ax.set_ylim(low, high)
 ax.set_xticks(ticks, [labels[index] for index in ticks], rotation=45, ha="right")
-ax.set_xlabel("Run date (yyddd)")
+ax.set_xlabel("Run date")
 ax.set_ylabel("Elapsed wall-clock time (s)")
 ax.grid(axis="y", alpha=0.25)
 try:
