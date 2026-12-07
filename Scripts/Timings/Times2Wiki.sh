@@ -35,7 +35,7 @@ fi
 export LC_ALL=C
 shopt -s nullglob
 {
-  printf '%s\n' '| Date | FDS revision | Time (s) |' '| --- | --- | ---: |'
+  printf '%s\n' '# FDS Run Times' '' '| Date | FDS revision | Time (s) |' '| --- | --- | ---: |'
   for run_dir in "$runs_dir/${basename}_"[0-9][0-9]_[0-9][0-9][0-9]; do
     [[ -d "$run_dir" ]] || continue
     date_suffix=${run_dir: -6}

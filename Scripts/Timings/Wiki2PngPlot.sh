@@ -51,7 +51,7 @@ try:
     with open(input_file, encoding="utf-8-sig") as source:
         for line_number, line in enumerate(source, 1):
             line = line.strip()
-            if not line:
+            if not line or line.startswith("# "):
                 continue
             fields = [field.strip() for field in line.split("|")]
             if len(fields) != 5 or fields[0] or fields[-1]:
