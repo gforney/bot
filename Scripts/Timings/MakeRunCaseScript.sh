@@ -2,8 +2,17 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] [-M maxjobs] (defaults: MPI processes=1, apps_dir=$HOME/TIMINGS/FDSndates, scriptname=runcases.sh, maxjobs=40)\n' "$0" >&2
-  printf '%s\n' 'The default uses the FDSndates directory with the newest executable.' >&2
+  echo "Usage: $0 -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] [-M maxjobs]"
+  echo "$0 creates a script used to run an fds case on a number of fds versions"
+  echo ""
+  echo "Options:"
+  echo "-q queue      - run cases in slurm queue named queue"
+  echo "-c case.fds   - full path of fds input file to be run"
+  echo "-p n          - use n processes to run case (same usage as with qfds.sh)"
+  echo "-n nprocs     - use nprocs per node to run case (same usage as with qfds.sh)"
+  echo "-d apps_dir   - directory containing fds applications [Default: $HOME/TIMINGS/FDSndates]"
+  echo "-o scriptname - name of script created by this script used to run cases [Default: runcases.sh]"
+  echo "-M maxjobs    - run no more than maxjobs cases at a time [default: 40]"
   exit 2
 }
 

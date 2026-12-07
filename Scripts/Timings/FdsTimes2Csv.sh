@@ -2,7 +2,15 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s [-d DIR] -b basename -o file (default DIR: $HOME/TIMINGS)\n' "$0" >&2
+  echo " Usage: $0 [-d caseroot] -b basename -o csvfile"
+  echo "  $0 copies run times from fds cases that were run to a specified csv file"
+  echo ""
+  echo "Options:"
+  echo " -d caseroot - directory containing fds case runs [default: $HOME/TIMINGS/FDSndates/BASENAME"
+  echo "               if fds was run on casename.fds then BASENAME is CASENAME"
+  echo " -b basename - basename of fds input file for cases that were run"
+  echo "               if fds was run on casename.fds then basename is casename"
+  echo " -o csvfile  - this script outputs fds run times to csvfile"
   exit 2
 }
 

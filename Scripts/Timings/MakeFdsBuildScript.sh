@@ -2,8 +2,16 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -n ndates [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs] (defaults: skip=1, output_dir=$HOME/TIMINGS/FDSndates, maxjobs=40)\n' "$0" >&2
-  printf '%s\n' '-n selects one build per date, starting today (e.g. -n 6 defaults to FDS006).' >&2
+  echo "Usage: $0  -n ndates [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs]"
+  echo "   $0 creates a script used to build versions of fds for a specified number"
+  echo "   of fds repo revisions"
+  echo ""
+  echo "Options:"
+  echo "-n ndates  - create ndates fds versions, one version per day starting today"
+  echo "-s nskip   - skip nskip days per fds version [default: 1]"
+  echo "-d fdsdir  - directory containing fds versions - default: $HOME/TIMINGS/FDSndates"
+  echo "-M maxjobs - maximum number of fds versions to build at a time [default: 40]"
+  echo "-q queue   - use slurm queue to build fds"
   exit 2
 }
 
@@ -24,10 +32,6 @@ while getopts ':n:s:q:d:M:' option; do
 done
 shift "$((OPTIND - 1))"
 [[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
-if [[ "$queue" == local ]]; then
-  printf 'Local builds are no longer supported. Specify a Slurm queue with -q.\n' >&2
-  exit 2
-fi
 
 if [[ -z "$output_dir" ]]; then
   printf -v output_dir '%s/TIMINGS/FDS%03d' "$HOME" "$njobs"

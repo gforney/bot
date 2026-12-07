@@ -2,7 +2,12 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -i times.csv -o timeplot.png\n' "$0" >&2
+  echo "Usage: $0 -i times.csv -o timeplot.png"
+  echo "  $0 creates a plot of fds run times"
+  echo ""
+  echo "Options:"
+  echo " -i times.csv    - csv file containing run times for cases that were run"
+  echo " -o timeplot.png - file containing plot of fds run times"
   exit 2
 }
 
