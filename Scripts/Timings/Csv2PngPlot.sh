@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s -i infile -o output\n' "$0" >&2
+  printf 'Usage: %s -i times.csv -o timeplot.png\n' "$0" >&2
   exit 2
 }
 
