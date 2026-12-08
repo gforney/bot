@@ -15,20 +15,21 @@ usage() {
   echo "Writes FDS run times to a Markdown table."
   echo ""
   echo "Options:"
-  echo " -b basename - base name of the FDS input file, casename for casename.fds"
-  echo " -d casedir  - directory containing the case runs"
-  echo " -o wiki.md  - output wiki to wiki.md [default: Fds-Times.md]"
-  echo " -U          - copy the generated wiki to gtestwiki, commit and push"
+  echo " -b base    - base name of the FDS input file, casename for casename.fds"
+  echo " -d casedir - directory containing case runs"
+  echo " -o wiki.md - output wiki to wiki.md [default: Fds-Times.md]"
+  echo " -U         - copy generated wiki to gtestwiki repo, commit and push"
   exit 2
 }
 
 basename=
 output_file=$wiki_page
 commit_wiki=0
-while getopts ':d:b:o:C' option; do
+while getopts 'b:d:h:o:U' option; do
   case $option in
-    d) runs_dir=$OPTARG ;;
     b) basename=$OPTARG ;;
+    d) runs_dir=$OPTARG ;;
+    h) usage ;;
     o) output_file=$OPTARG ;;
     U) commit_wiki=1 ;;
     *) usage ;;

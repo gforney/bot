@@ -24,15 +24,16 @@ timing_root="$HOME/TIMINGS"
 output_script=runcases.sh
 node_options=()
 max_jobs=40
-while getopts ':q:c:p:n:d:o:M:' option; do
+while getopts 'c:d:hM:n:o:p:q:' option; do
   case $option in
-    q) queue=$OPTARG ;;
     c) case_file=$OPTARG ;;
-    p) mpi_processes=$OPTARG ; node_options=() ;;
-    n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
     d) [[ -n "$OPTARG" ]] || usage; timing_root=$OPTARG ;;
-    o) output_script=$OPTARG ;;
+    h) usage ;;
     M) max_jobs=$OPTARG ;;
+    n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
+    o) output_script=$OPTARG ;;
+    p) mpi_processes=$OPTARG ; node_options=() ;;
+    q) queue=$OPTARG ;;
     *) usage ;;
   esac
 done

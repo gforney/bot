@@ -10,7 +10,7 @@ usage() {
   echo "-d root_dir - directory containing FDS and case directories [default: $HOME/TIMINGS]"
   echo "-n n        - create n fds versions, one version per day starting today"
   echo "-M maxjobs  - maximum number of fds versions to build at a time [default: 40]"
-  echo "-q queue    - use slurm queue to build fds"
+  echo "-q q        - build fds in slurm queue named q"
   echo "-s s        - skip s days per fds version [default: 1]"
   exit 2
 }
@@ -20,13 +20,14 @@ skip=1
 queue=
 output_dir="$HOME/TIMINGS"
 max_jobs=40
-while getopts ':n:s:q:d:M:' option; do
+while getopts 'd:h:M:n:q:s:' option; do
   case $option in
-    n) njobs=$OPTARG ;;
-    s) skip=$OPTARG ;;
-    q) queue=$OPTARG ;;
     d) [[ -n "$OPTARG" ]] || usage; output_dir=$OPTARG ;;
+    h) usage ;;
     M) max_jobs=$OPTARG ;;
+    n) njobs=$OPTARG ;;
+    q) queue=$OPTARG ;;
+    s) skip=$OPTARG ;;
     *) usage ;;
   esac
 done

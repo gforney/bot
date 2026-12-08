@@ -6,6 +6,7 @@ usage() {
   echo "Creates a PNG plot of FDS run times."
   echo ""
   echo "Options:"
+  echo " -h         - output help info"
   echo " -i wiki    - wiki containing times to be plotted [default: Fds-Times.md]"
   echo " -o pngfile - png file containing plot [default: fds_times.png]"
   exit 2
@@ -13,8 +14,9 @@ usage() {
 
 input_file=Fds-Times.md
 output_file=fds_times.png
-while getopts ':i:o:' option; do
+while getopts 'hi:o:' option; do
   case $option in
+    h) usage ;;
     i) input_file=$OPTARG ;;
     o) output_file=$OPTARG ;;
     *) usage ;;
