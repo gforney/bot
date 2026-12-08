@@ -2,12 +2,12 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0  -n ndates [-s skip] -q slurm_queue [-d output_dir] [-M maxjobs]"
+  echo "Usage: $0  -n ndates [-s skip] -q slurm_queue [-d timing_root] [-M maxjobs]"
   echo "   $0 creates a script used to build versions of fds for a specified number"
   echo "   of fds repo revisions"
   echo ""
   echo "Options:"
-  echo "-d fdsdir  - directory containing fds versions - default: $HOME/TIMINGS/FDSndates"
+  echo "-d timing_root - FDS executables go in timing_root/FDSS [root default: $HOME/TIMINGS]"
   echo "-n ndates  - create ndates fds versions, one version per day starting today"
   echo "-M maxjobs - maximum number of fds versions to build at a time [default: 40]"
   echo "-q queue   - use slurm queue to build fds"
@@ -18,7 +18,7 @@ usage() {
 njobs=
 skip=1
 queue=
-output_dir=
+output_dir="$HOME/TIMINGS"
 max_jobs=40
 while getopts ':n:s:q:d:M:' option; do
   case $option in
@@ -32,10 +32,6 @@ while getopts ':n:s:q:d:M:' option; do
 done
 shift "$((OPTIND - 1))"
 [[ $# -eq 0 && "$njobs" =~ ^[1-9][0-9]*$ && "$skip" =~ ^[1-9][0-9]*$ && -n "$queue" && "$max_jobs" =~ ^[1-9][0-9]*$ ]] || usage
-
-if [[ -z "$output_dir" ]]; then
-  printf -v output_dir '%s/TIMINGS/FDS%03d' "$HOME" "$njobs"
-fi
 
 # Resolve paths relative to the directory where this script is run.
 [[ "$output_dir" = /* ]] || output_dir="$PWD/$output_dir"

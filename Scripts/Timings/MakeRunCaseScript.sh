@@ -2,12 +2,13 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 -q queue -c case.fds [-p n | -n nprocs] [-d apps_dir] [-o scriptname] [-M maxjobs]"
+  echo "Usage: $0 -q queue -c case.fds [-p n | -n nprocs] [-d timing_root] [-o scriptname] [-M maxjobs]"
   echo "$0 creates a script used to run an fds case on a number of fds versions"
+  echo "FDS executables are read from timing_root/FDSS and runs go under timing_root/BASE."
   echo ""
   echo "Options:"
   echo "-c case.fds   - full path of fds input file to be run"
-  echo "-d apps_dir   - directory containing fds applications [Default: $HOME/TIMINGS/FDSndates]"
+  echo "-d timing_root - parent directory for executables and case runs [default: $HOME/TIMINGS]"
   echo "-n nprocs     - use nprocs per node to run case"
   echo "-p n          - use n processes to run case"
   echo "-q queue      - run cases in slurm queue named queue"
@@ -19,7 +20,7 @@ usage() {
 queue=
 case_file=
 mpi_processes=1
-apps_dir=
+timing_root="$HOME/TIMINGS"
 output_script=runcases.sh
 node_options=()
 max_jobs=40
@@ -29,7 +30,7 @@ while getopts ':q:c:p:n:d:o:M:' option; do
     c) case_file=$OPTARG ;;
     p) mpi_processes=$OPTARG ; node_options=() ;;
     n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
-    d) [[ -n "$OPTARG" ]] || usage; apps_dir=$OPTARG ;;
+    d) [[ -n "$OPTARG" ]] || usage; timing_root=$OPTARG ;;
     o) output_script=$OPTARG ;;
     M) max_jobs=$OPTARG ;;
     *) usage ;;
@@ -48,33 +49,16 @@ if [[ "$case_file" -ef "$output_script" ]]; then
 fi
 
 shopt -s nullglob
-if [[ -z "$apps_dir" ]]; then
-  newest_app=
-  for app in "$HOME/TIMINGS"/FDS[0-9]*/FDSS/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
-    [[ -f "$app" && -x "$app" ]] || continue
-    candidate=${app%/FDSS/*}
-    [[ "${candidate##*/}" =~ ^FDS[0-9]{3,}$ ]] || continue
-    if [[ -z "$newest_app" || "$app" -nt "$newest_app" ]]; then
-      newest_app=$app
-      apps_dir=$candidate
-    fi
-  done
-  if [[ -z "$apps_dir" ]]; then
-    printf 'No FDS executables found under %s. Specify a build directory with -d.\n' "$HOME/TIMINGS" >&2
-    exit 1
-  fi
-fi
-
-if [[ ! -d "$apps_dir" ]]; then
-  printf 'FDS application directory does not exist: %s\n' "$apps_dir" >&2
+if [[ ! -d "$timing_root" ]]; then
+  printf 'Timing root does not exist: %s\n' "$timing_root" >&2
   exit 1
 fi
 # Keep paths in the generated script valid when it is run from another directory.
-[[ "$apps_dir" = /* ]] || apps_dir="$PWD/$apps_dir"
+[[ "$timing_root" = /* ]] || timing_root="$PWD/$timing_root"
 case_name=${case_file##*/}
 case_name=${case_name%.fds}
-fds_dir="$apps_dir/FDSS"
-case_root="$apps_dir/${case_name^^}"
+fds_dir="$timing_root/FDSS"
+case_root="$timing_root/${case_name^^}"
 
 run_script=$(mktemp -- "$(dirname -- "$output_script")/.runcases.sh.XXXXXX")
 case_temp=
