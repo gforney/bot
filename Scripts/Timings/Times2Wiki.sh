@@ -32,6 +32,9 @@ if [[ ! -d "$runs_dir" ]]; then
   exit 1
 fi
 
+script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+fds_repo="${FIREMODELS:-$script_dir/../../..}/fds"
+
 export LC_ALL=C
 shopt -s nullglob
 {
@@ -52,7 +55,6 @@ shopt -s nullglob
         /^[[:space:]]*Revision[[:space:]]*:/ {
           if (match($0, /FDS-[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?-g[[:xdigit:]]+/)) {
             revision = substr($0, RSTART, RLENGTH)
-            sub(/-[0-9]+-g/, "-g", revision)
           } else if (match($0, /FDS-[0-9]+\.[0-9]+\.[0-9]+/)) {
             revision = substr($0, RSTART, RLENGTH)
           }
@@ -66,6 +68,10 @@ shopt -s nullglob
       ' < "$out_file")
       if [[ -n "$result" ]]; then
         read -r revision elapsed <<< "$result"
+        if [[ "$revision" =~ -g([[:xdigit:]]{1,9})$ ]] &&
+           commit=$(git -C "$fds_repo" rev-parse --short=10 --verify "${BASH_REMATCH[1]}^{commit}" 2>/dev/null); then
+          revision="${revision%-g*}-g$commit"
+        fi
         printf '| %s | %s | %s |\n' "$run_date" "$revision" "$elapsed"
         break
       fi
