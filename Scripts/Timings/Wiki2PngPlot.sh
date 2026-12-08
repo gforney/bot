@@ -2,17 +2,17 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 -i Fds-Times.md -o timeplot.png"
+  echo "Usage: $0 [-i Fds-Times.md] [-o fds_times.png]"
   echo "Creates a PNG plot of FDS run times."
   echo ""
   echo "Options:"
-  echo " -i wiki    - wiki containing times to be plotted"
-  echo " -o pngfile - png file containing plot"
+  echo " -i wiki    - wiki containing times to be plotted [default: Fds-Times.md]"
+  echo " -o pngfile - png file containing plot [default: fds_times.png]"
   exit 2
 }
 
-input_file=
-output_file=
+input_file=Fds-Times.md
+output_file=fds_times.png
 while getopts ':i:o:' option; do
   case $option in
     i) input_file=$OPTARG ;;
