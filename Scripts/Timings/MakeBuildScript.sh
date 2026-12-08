@@ -75,15 +75,14 @@ wait_for_slurm_slot() {
 }
 
 dispatch_build() {
-  local queue=$1 build_date=$3 app_name=$5 job_id
-  shift
+  local queue=$1 source_root=$2 build_date=$3 revision=$4 app_name=$5 job_name=$6 job_id
   local log_file="$apps_dir/slurm-%j_${build_date}_${app_name##*_}.out"
-  if job_id=$(sbatch --parsable --partition="$queue" --job-name="build $build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
-    --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir" "$target"
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="$job_name" --nodes=1 --ntasks=1 --cpus-per-task=16 \
+    --output="$log_file" --error="$log_file" /dev/stdin "$source_root" "$build_date" "$revision" "$app_name" "$output_dir" "$target"
   ); then
-    printf 'Submitted build %s as Slurm job %s\n' "$build_date" "$job_id"
+    printf 'Submitted %s as Slurm job %s\n' "$job_name" "$job_id"
   else
-    printf 'Submission failed for build %s.\n' "$build_date" >&2
+    printf 'Submission failed for %s.\n' "$job_name" >&2
     return 1
   fi
 }
@@ -176,15 +175,15 @@ JOB_SCRIPT
 
   for ((job = 0; job < njobs; job++)); do
     ndays=$((job * skip))
-    day_fields=$(date -d "$today 00:00 $ndays days ago" "+%F ${app_prefix}_%y_%j %s")
-    read -r build_date app_name day_start <<< "$day_fields"
+    day_fields=$(date -d "$today 00:00 $ndays days ago" "+%F ${app_prefix}_%y_%j %s f${app_prefix#fds}%y%m%j")
+    read -r build_date app_name day_start job_name <<< "$day_fields"
     # Use the first-parent revision available at local midnight on the build date.
     revision=$(awk -v cutoff="$day_start" '$1 <= cutoff { print $2; exit }' <<< "$history")
     if [[ -z "$revision" ]]; then
       printf 'No FDS revision available at the start of %s in the first-parent history.\n' "$build_date" >&2
       exit 1
     fi
-    printf 'run_build %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name"
+    printf 'run_build %q %q %q %q %q %q || build_failed=1\n' "$queue" "$source_root" "$build_date" "$revision" "$app_name" "$job_name"
   done
   printf '%s\n' 'exit "$build_failed"'
 } > "$run_script"
