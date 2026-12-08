@@ -6,8 +6,8 @@ usage() {
   echo "Creates a PNG plot of FDS run times."
   echo ""
   echo "Options:"
-  echo " -i Fds-Times.md  Markdown timing table from Times2Wiki.sh"
-  echo " -o timeplot.png Output PNG file"
+  echo " -i wiki    - wiki containing times to be plotted"
+  echo " -o pngfile - png file containing plot"
   exit 2
 }
 

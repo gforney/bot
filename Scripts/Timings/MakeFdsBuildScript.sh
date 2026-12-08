@@ -2,16 +2,16 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0  -n ndates [-s skip] -q slurm_queue [-d timing_root] [-M maxjobs]"
+  echo "Usage: $0  -n n [-s s] -q slurm_queue [-d timing_root] [-M maxjobs]"
   echo "   $0 creates a script used to build versions of fds for a specified number"
   echo "   of fds repo revisions"
   echo ""
   echo "Options:"
-  echo "-d timing_root - FDS executables go in timing_root/FDSS [root default: $HOME/TIMINGS]"
-  echo "-n ndates  - create ndates fds versions, one version per day starting today"
-  echo "-M maxjobs - maximum number of fds versions to build at a time [default: 40]"
-  echo "-q queue   - use slurm queue to build fds"
-  echo "-s nskip   - skip nskip days per fds version [default: 1]"
+  echo "-d root_dir - directory containing FDS and case directories [default: $HOME/TIMINGS]"
+  echo "-n n        - create n fds versions, one version per day starting today"
+  echo "-M maxjobs  - maximum number of fds versions to build at a time [default: 40]"
+  echo "-q queue    - use slurm queue to build fds"
+  echo "-s s        - skip s days per fds version [default: 1]"
   exit 2
 }
 

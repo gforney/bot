@@ -11,15 +11,14 @@ wiki_page=Fds-Times.md
 
 
 usage() {
-  echo "Usage: $0 [-d caseroot] -b basename [-o Fds-Times.md] [-C]"
+  echo "Usage: $0 [-d caseroot] -b basename [-o Fds-Times.md] [-U]"
   echo "Writes FDS run times to a Markdown table."
   echo ""
   echo "Options:"
-  echo " -b basename     Base name of the FDS input file, such as casename"
-  echo " -C              Copy the generated wiki to gtestwiki, commit and push"
-  echo " -d caseroot     Directory containing the case run folders [default: \$HOME/TIMINGS]"
-  echo "                Example: \$HOME/TIMINGS/FDS006/CASENAME for casename.fds"
-  echo " -o Fds-Times.md  Output Markdown file [default: Fds-Times.md]"
+  echo " -b basename - base name of the FDS input file, casename for casename.fds"
+  echo " -d casedir  - directory containing the case runs"
+  echo " -o wiki.md  - output wiki to wiki.md [default: Fds-Times.md]"
+  echo " -U          - copy the generated wiki to gtestwiki, commit and push"
   exit 2
 }
 
@@ -31,7 +30,7 @@ while getopts ':d:b:o:C' option; do
     d) runs_dir=$OPTARG ;;
     b) basename=$OPTARG ;;
     o) output_file=$OPTARG ;;
-    C) commit_wiki=1 ;;
+    U) commit_wiki=1 ;;
     *) usage ;;
   esac
 done
