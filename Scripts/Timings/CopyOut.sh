@@ -2,7 +2,8 @@
 set -euo pipefail
 
 if [[ $# -ne 2 || -z "$1" || -z "$2" ]]; then
-  printf 'Usage: %s INDIR OUTDIR\n' "$0" >&2
+  echo "Usage: $0 INDIR OUTDIR"
+  echo " copies only .out files from INDIR to OUTDIR preseving directory structure"
   exit 2
 fi
 if [[ ! -d "$1" ]]; then
