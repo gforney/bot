@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 -q queue -c case.fds [-p n | -n nprocs] [-d timing_root] [-o scriptname] [-M maxjobs]"
+  echo "Usage: $0 -q queue -c case.fds [-p n | -n nprocs] [-d timing_root] [-o] [-O scriptname] [-M maxjobs]"
   echo "$0 creates a script used to run an fds case on a number of fds versions"
   echo "FDS executables are read from timing_root/FDSS and runs go under timing_root/BASE."
   echo ""
@@ -13,7 +13,8 @@ usage() {
   echo "-p p          - number of MPI processes [default: 1]"
   echo "-q queue      - run cases in slurm queue named queue"
   echo "-M maxjobs    - run no more than maxjobs cases at a time [default: 40]"
-  echo "-o scriptname - name of script created by this script used to run cases [Default: runcases.sh]"
+  echo "-o            - use the OpenMP FDS executables (fdso_yy_ddd)"
+  echo "-O scriptname - name of the generated run script [default: runcases.sh]"
   exit 2
 }
 
@@ -24,14 +25,16 @@ timing_root="$HOME/TIMINGS"
 output_script=runcases.sh
 node_options=()
 max_jobs=40
-while getopts 'c:d:hM:n:o:p:q:' option; do
+app_prefix=fds
+while getopts 'c:d:hM:n:oO:p:q:' option; do
   case $option in
     c) case_file=$OPTARG ;;
     d) [[ -n "$OPTARG" ]] || usage; timing_root=$OPTARG ;;
     h) usage ;;
     M) max_jobs=$OPTARG ;;
     n) mpi_processes=$OPTARG ; node_options=(-n "$OPTARG") ;;
-    o) output_script=$OPTARG ;;
+    o) app_prefix=fdso ;;
+    O) output_script=$OPTARG ;;
     p) mpi_processes=$OPTARG ; node_options=() ;;
     q) queue=$OPTARG ;;
     *) usage ;;
@@ -84,9 +87,10 @@ wait_for_slurm_slot() {
 RUN_HEADER
 
 found_app=0
-for app in "$fds_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
+for app in "$fds_dir/${app_prefix}_"[0-9][0-9]_[0-9][0-9][0-9]; do
   [[ -f "$app" && -x "$app" ]] || continue
-  date_suffix=${app##*/fds}
+  app_name=${app##*/}
+  date_suffix=${app_name#"$app_prefix"}
   found_app=1
 
   chid="$case_name$date_suffix"
@@ -118,7 +122,7 @@ for app in "$fds_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
   case_temp=
 
   printf '%s\n' 'wait_for_slurm_slot || exit 1'
-  printf 'qfds.sh -j TM_ -e "$FDSDIR"/%q -t -q %q -p %q ' "${app##*/}" "$queue" "$mpi_processes"
+  printf 'qfds.sh -j TM_ -e "$FDSDIR"/%q -t -q %q -p %q ' "$app_name" "$queue" "$mpi_processes"
   if (( ${#node_options[@]} )); then
     printf '%q ' "${node_options[@]}"
   fi
@@ -126,7 +130,7 @@ for app in "$fds_dir"/fds_[0-9][0-9]_[0-9][0-9][0-9]; do
 done >> "$run_script"
 
 if (( ! found_app )); then
-  printf 'No executable FDS apps found in %s (expected names like fds_26_339).\n' "$fds_dir" >&2
+  printf 'No executable FDS apps found in %s (expected names like %s_26_339).\n' "$fds_dir" "$app_prefix" >&2
   exit 1
 fi
 

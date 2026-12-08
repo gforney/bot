@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0  -n n [-s s] -q slurm_queue [-d timing_root] [-M maxjobs]"
+  echo "Usage: $0  -n n [-s s] -q slurm_queue [-d timing_root] [-M maxjobs] [-o]"
   echo "   $0 creates a script used to build versions of fds for a specified number"
   echo "   of fds repo revisions"
   echo ""
@@ -10,6 +10,7 @@ usage() {
   echo "-d root_dir - directory containing FDS and case directories [default: $HOME/TIMINGS]"
   echo "-n n        - create n fds versions, one version per day starting today"
   echo "-M maxjobs  - maximum number of fds versions to build at a time [default: 40]"
+  echo "-o          - build FDS with OpenMP and name executables fdso_yy_ddd"
   echo "-q q        - build fds in slurm queue named q"
   echo "-s s        - skip s days per fds version [default: 1]"
   exit 2
@@ -20,12 +21,15 @@ skip=1
 queue=
 output_dir="$HOME/TIMINGS"
 max_jobs=40
-while getopts 'd:h:M:n:q:s:' option; do
+target=impi_intel_linux
+app_prefix=fds
+while getopts 'd:h:M:n:oq:s:' option; do
   case $option in
     d) [[ -n "$OPTARG" ]] || usage; output_dir=$OPTARG ;;
     h) usage ;;
     M) max_jobs=$OPTARG ;;
     n) njobs=$OPTARG ;;
+    o) target=impi_intel_linux_openmp; app_prefix=fdso ;;
     q) queue=$OPTARG ;;
     s) skip=$OPTARG ;;
     *) usage ;;
@@ -51,6 +55,7 @@ trap 'rm -f -- "$run_script"' EXIT
   printf '%s\n' '#!/bin/bash' 'set -euo pipefail' ''
   printf 'output_dir=%q\n' "$output_dir"
   printf 'max_jobs=%q\n' "$max_jobs"
+  printf 'target=%q\n' "$target"
   cat <<'JOB_SCRIPT'
 apps_dir="$output_dir/FDSS"
 mkdir -p -- "$apps_dir"
@@ -74,7 +79,7 @@ dispatch_build() {
   shift
   local log_file="$apps_dir/slurm-%j_${build_date}_${app_name##*_}.out"
   if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
-    --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir"
+    --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir" "$target"
   ); then
     printf 'Submitted buildfds_%s as Slurm job %s\n' "$build_date" "$job_id"
   else
@@ -98,11 +103,11 @@ source_root=$1
 build_date=$2
 revision=$3
 app_name=$4
-target=impi_intel_linux
 output_dir=$5
+target=$6
 apps_dir="$output_dir/FDSS"
 app_path="$apps_dir/$app_name"
-failure_marker="$apps_dir/FDS_${app_name#fds_}_failed"
+failure_marker="$apps_dir/${app_name^^}_failed"
 build_root=
 app_temp=
 
@@ -171,7 +176,7 @@ JOB_SCRIPT
 
   for ((job = 0; job < njobs; job++)); do
     ndays=$((job * skip))
-    day_fields=$(date -d "$today 00:00 $ndays days ago" '+%F fds_%y_%j %s')
+    day_fields=$(date -d "$today 00:00 $ndays days ago" "+%F ${app_prefix}_%y_%j %s")
     read -r build_date app_name day_start <<< "$day_fields"
     # Use the first-parent revision available at local midnight on the build date.
     revision=$(awk -v cutoff="$day_start" '$1 <= cutoff { print $2; exit }' <<< "$history")
