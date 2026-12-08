@@ -1,9 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 
+# Directory settings
+script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+workspace_dir=$(cd -- "$script_dir/../../.." && pwd)
+runs_dir="$HOME/TIMINGS"
+fds_repo="${FIREMODELS:-$workspace_dir}/fds"
+wiki_dir="$workspace_dir/gtestwiki"
+wiki_page=Fds-Times.md
+
+
 usage() {
   echo "Usage: $0 [-d caseroot] -b basename [-o Fds-Times.md]"
-  echo "Writes FDS run times to a Markdown table."
+  echo "Writes FDS run times to a Markdown table and commits the page in the local wiki."
   echo ""
   echo "Options:"
   echo " -d caseroot     Directory containing the case run folders [default: \$HOME/TIMINGS]"
@@ -13,9 +22,8 @@ usage() {
   exit 2
 }
 
-runs_dir="$HOME/TIMINGS"
 basename=
-output_file=Fds-Times.md
+output_file=$wiki_page
 while getopts ':d:b:o:' option; do
   case $option in
     d) runs_dir=$OPTARG ;;
@@ -32,13 +40,11 @@ if [[ ! -d "$runs_dir" ]]; then
   exit 1
 fi
 
-script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
-fds_repo="${FIREMODELS:-$script_dir/../../..}/fds"
-
 export LC_ALL=C
 shopt -s nullglob
+found_timing=0
 {
-  printf '%s\n' "# FDS Run Times for ${basename}.fds" '' '| Date | FDS revision | Time (s) |' '| --- | --- | ---: |'
+  printf '%s\n' "# Run Times for ${basename}.fds" '' '| Date | FDS version | Time (s) |' '| --- | --- | ---: |'
   # The fixed-width date suffix sorts chronologically in the glob.
   run_dirs=("$runs_dir/${basename}_"[0-9][0-9]_[0-9][0-9][0-9])
   for ((index = ${#run_dirs[@]} - 1; index >= 0; index--)); do
@@ -73,8 +79,28 @@ shopt -s nullglob
           revision="${revision%-g*}-g$commit"
         fi
         printf '| %s | %s | %s |\n' "$run_date" "$revision" "$elapsed"
+        found_timing=1
         break
       fi
     done
   done
 } > "$output_file"
+
+if (( ! found_timing )); then
+  printf 'No completed runs found. Skipping the local wiki update.\n' >&2
+  exit 0
+fi
+if [[ ! -e "$wiki_dir/.git" ]]; then
+  printf 'Wiki checkout not found: %s\n' "$wiki_dir" >&2
+  exit 1
+fi
+
+if [[ ! "$output_file" -ef "$wiki_dir/$wiki_page" ]]; then
+  cp -- "$output_file" "$wiki_dir/$wiki_page"
+fi
+git -C "$wiki_dir" add -- "$wiki_page"
+if git -C "$wiki_dir" diff --cached --quiet -- "$wiki_page"; then
+  printf 'Wiki page is already up to date: %s\n' "$wiki_dir/$wiki_page"
+else
+  git -C "$wiki_dir" commit --only -m "Update FDS run times for ${basename}.fds" -- "$wiki_page"
+fi

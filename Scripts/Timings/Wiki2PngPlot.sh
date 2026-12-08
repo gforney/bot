@@ -57,7 +57,11 @@ try:
             if len(fields) != 5 or fields[0] or fields[-1]:
                 sys.exit(f"{input_file}:{line_number}: expected a three-column Markdown table")
             date, revision, time = fields[1:-1]
-            if (date, revision, time) in (("Date", "FDS revision", "Time (s)"), ("---", "---", "---:")):
+            if (date, revision, time) in (
+                ("Date", "FDS version", "Time (s)"),
+                ("Date", "FDS revision", "Time (s)"),
+                ("---", "---", "---:"),
+            ):
                 continue
             try:
                 seconds = float(time)
