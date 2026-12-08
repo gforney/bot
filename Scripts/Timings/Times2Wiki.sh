@@ -15,11 +15,11 @@ usage() {
   echo "Writes FDS run times to a Markdown table."
   echo ""
   echo "Options:"
+  echo " -b basename     Base name of the FDS input file, such as casename"
+  echo " -C              Copy the generated wiki to gtestwiki, commit and push"
   echo " -d caseroot     Directory containing the case run folders [default: \$HOME/TIMINGS]"
   echo "                Example: \$HOME/TIMINGS/FDS006/CASENAME for casename.fds"
-  echo " -b basename     Base name of the FDS input file, such as casename"
   echo " -o Fds-Times.md  Output Markdown file [default: Fds-Times.md]"
-  echo " -C              Copy the generated wiki to gtestwiki, commit and push"
   exit 2
 }
 

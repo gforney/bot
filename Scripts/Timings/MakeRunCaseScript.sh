@@ -6,13 +6,13 @@ usage() {
   echo "$0 creates a script used to run an fds case on a number of fds versions"
   echo ""
   echo "Options:"
-  echo "-q queue      - run cases in slurm queue named queue"
   echo "-c case.fds   - full path of fds input file to be run"
-  echo "-p n          - use n processes to run case (same usage as with qfds.sh)"
-  echo "-n nprocs     - use nprocs per node to run case (same usage as with qfds.sh)"
   echo "-d apps_dir   - directory containing fds applications [Default: $HOME/TIMINGS/FDSndates]"
-  echo "-o scriptname - name of script created by this script used to run cases [Default: runcases.sh]"
+  echo "-n nprocs     - use nprocs per node to run case"
+  echo "-p n          - use n processes to run case"
+  echo "-q queue      - run cases in slurm queue named queue"
   echo "-M maxjobs    - run no more than maxjobs cases at a time [default: 40]"
+  echo "-o scriptname - name of script created by this script used to run cases [Default: runcases.sh]"
   exit 2
 }
 

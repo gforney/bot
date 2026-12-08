@@ -7,11 +7,11 @@ usage() {
   echo "   of fds repo revisions"
   echo ""
   echo "Options:"
-  echo "-n ndates  - create ndates fds versions, one version per day starting today"
-  echo "-s nskip   - skip nskip days per fds version [default: 1]"
   echo "-d fdsdir  - directory containing fds versions - default: $HOME/TIMINGS/FDSndates"
+  echo "-n ndates  - create ndates fds versions, one version per day starting today"
   echo "-M maxjobs - maximum number of fds versions to build at a time [default: 40]"
   echo "-q queue   - use slurm queue to build fds"
+  echo "-s nskip   - skip nskip days per fds version [default: 1]"
   exit 2
 }
 
