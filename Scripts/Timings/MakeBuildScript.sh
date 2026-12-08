@@ -78,12 +78,12 @@ dispatch_build() {
   local queue=$1 build_date=$3 app_name=$5 job_id
   shift
   local log_file="$apps_dir/slurm-%j_${build_date}_${app_name##*_}.out"
-  if job_id=$(sbatch --parsable --partition="$queue" --job-name="buildfds_$build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
+  if job_id=$(sbatch --parsable --partition="$queue" --job-name="build $build_date" --nodes=1 --ntasks=1 --cpus-per-task=16 \
     --output="$log_file" --error="$log_file" /dev/stdin "$@" "$output_dir" "$target"
   ); then
-    printf 'Submitted buildfds_%s as Slurm job %s\n' "$build_date" "$job_id"
+    printf 'Submitted build %s as Slurm job %s\n' "$build_date" "$job_id"
   else
-    printf 'Submission failed for buildfds_%s.\n' "$build_date" >&2
+    printf 'Submission failed for build %s.\n' "$build_date" >&2
     return 1
   fi
 }
