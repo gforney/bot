@@ -11,24 +11,27 @@ wiki_page=Fds-Times.md
 
 
 usage() {
-  echo "Usage: $0 [-d caseroot] -b basename [-o Fds-Times.md]"
-  echo "Writes FDS run times to a Markdown table and commits the page in the local wiki."
+  echo "Usage: $0 [-d caseroot] -b basename [-o Fds-Times.md] [-C]"
+  echo "Writes FDS run times to a Markdown table."
   echo ""
   echo "Options:"
   echo " -d caseroot     Directory containing the case run folders [default: \$HOME/TIMINGS]"
   echo "                Example: \$HOME/TIMINGS/FDS006/CASENAME for casename.fds"
   echo " -b basename     Base name of the FDS input file, such as casename"
   echo " -o Fds-Times.md  Output Markdown file [default: Fds-Times.md]"
+  echo " -C              Copy the page to gtestwiki and commit it locally"
   exit 2
 }
 
 basename=
 output_file=$wiki_page
-while getopts ':d:b:o:' option; do
+commit_wiki=0
+while getopts ':d:b:o:C' option; do
   case $option in
     d) runs_dir=$OPTARG ;;
     b) basename=$OPTARG ;;
     o) output_file=$OPTARG ;;
+    C) commit_wiki=1 ;;
     *) usage ;;
   esac
 done
@@ -86,6 +89,9 @@ found_timing=0
   done
 } > "$output_file"
 
+if (( ! commit_wiki )); then
+  exit 0
+fi
 if (( ! found_timing )); then
   printf 'No completed runs found. Skipping the local wiki update.\n' >&2
   exit 0
