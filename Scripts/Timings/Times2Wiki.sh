@@ -38,7 +38,7 @@ fds_repo="${FIREMODELS:-$script_dir/../../..}/fds"
 export LC_ALL=C
 shopt -s nullglob
 {
-  printf '%s\n' '# FDS Run Times' '' '| Date | FDS revision | Time (s) |' '| --- | --- | ---: |'
+  printf '%s\n' "# FDS Run Times for ${basename}.fds" '' '| Date | FDS revision | Time (s) |' '| --- | --- | ---: |'
   # The fixed-width date suffix sorts chronologically in the glob.
   run_dirs=("$runs_dir/${basename}_"[0-9][0-9]_[0-9][0-9][0-9])
   for ((index = ${#run_dirs[@]} - 1; index >= 0; index--)); do
