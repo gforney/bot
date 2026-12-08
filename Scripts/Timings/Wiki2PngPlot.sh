@@ -45,8 +45,7 @@ except ImportError as error:
     sys.exit(f"Wiki2PngPlot.sh: Matplotlib is required for python3 ({error}).")
 
 input_file, output_file = sys.argv[1:]
-labels = []
-timings = []
+runs = []
 title = ''
 try:
     with open(input_file, encoding="utf-8-sig") as source:
@@ -79,13 +78,16 @@ try:
                 run_date = datetime.strptime(date, f"%b %d, {year_format}")
             except ValueError:
                 sys.exit(f"{input_file}:{line_number}: invalid date {date!r}")
-            labels.append(f"{run_date.month}/{run_date.day}/{run_date.year % 100:02d}")
-            timings.append(seconds)
+            runs.append((run_date, seconds))
 except OSError as error:
     sys.exit(str(error))
 
-if not timings:
+if not runs:
     sys.exit(f"{input_file}: no timing data")
+
+runs.sort(key=lambda run: run[0])
+dates, timings = zip(*runs)
+labels = [f"{date.month}/{date.day}/{date.year % 100:02d}" for date in dates]
 
 low, high = min(timings), max(timings)
 if low == high:
