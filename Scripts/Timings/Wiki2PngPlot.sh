@@ -47,11 +47,16 @@ except ImportError as error:
 input_file, output_file = sys.argv[1:]
 labels = []
 timings = []
+title = ''
 try:
     with open(input_file, encoding="utf-8-sig") as source:
         for line_number, line in enumerate(source, 1):
             line = line.strip()
-            if not line or line.startswith("# "):
+            if line.startswith("# "):
+                if not title:
+                    title = line[2:].strip()
+                continue
+            if not line:
                 continue
             fields = [field.strip() for field in line.split("|")]
             if len(fields) != 5 or fields[0] or fields[-1]:
@@ -95,6 +100,8 @@ fig, ax = plt.subplots(figsize=(9, 4.5), layout="constrained")
 ax.plot(positions, timings, marker="o", markersize=4)
 ax.set_ylim(low, high)
 ax.set_xticks(ticks, [labels[index] for index in ticks], rotation=45, ha="right")
+if title:
+    ax.set_title(title)
 ax.set_xlabel("Run date")
 ax.set_ylabel("Elapsed wall-clock time (s)")
 ax.grid(axis="y", alpha=0.25)
