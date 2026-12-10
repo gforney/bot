@@ -6,7 +6,7 @@ GITROOT=~/$2
 LABEL=$3
 scan_bundle=$4
 
-SCRIPTDIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPTDIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 smvbin=smvbin
 
@@ -89,7 +89,7 @@ WIND2FDSDIR=$GITROOT/smv/Build/wind2fds/${COMPILER}_${platform}
 FORBUNDLE=$GITROOT/smv/Build/for_bundle
 UTILSCRIPTDIR=$GITROOT/smv/Utilities/Scripts
 PLATFORMDIR=$revision\_${LABEL}
-MAKEINSTALLER=$GITROOT/bot/Bundlebot/nightly/make_smv_installer.sh
+MAKEINSTALLER=$GITROOT/bot/Bundlebot/nightly/scripts/make_smv_installer.sh
 UPLOADDIR=$HOME/.bundle/bundles
 
 if [ ! -d $UPLOADDIR ]; then
@@ -139,7 +139,7 @@ if [ "$scan_bundle" == "1" ]; then
   
  
     if [ "$TEST_VIRUS" != "" ]; then
-      $SCRIPTDIR/gen_eicar.sh $bundledir/eicar.com
+      $SCRIPTDIR/scripts/gen_eicar.sh $bundledir/eicar.com
     fi
 
     echo ""
@@ -150,11 +150,11 @@ if [ "$scan_bundle" == "1" ]; then
     echo ""
     echo "*** adding sha256 hashes"
     echo "" 
-    $SCRIPTDIR/add_sha256.sh $vscanlog > $csvlog
+    $SCRIPTDIR/scripts/add_sha256.sh $vscanlog > $csvlog
     sed -i.bak '/SCAN SUMMARY/,$d; s|.*SMV[^/]*/||g'     $csvlog
     sort -f -o $csvlog $csvlog
     sed -n '/SCAN SUMMARY/,$p' $vscanlog >> $csvlog
-    $SCRIPTDIR/csv2html.sh                                  $csvlog SMV
+    $SCRIPTDIR/scripts/csv2html.sh                                  $csvlog SMV
     if [ -e $SCRIPTDIR/output/${PLATFORMDIR}_manifest.html ]; then
       CP $SCRIPTDIR/output ${PLATFORMDIR}_manifest.html $bundledir/smvbin SmvManifest.html
       CP $SCRIPTDIR/output ${PLATFORMDIR}_manifest.html $UPLOADDIR ${PLATFORMDIR}_manifest.html

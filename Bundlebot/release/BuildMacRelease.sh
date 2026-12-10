@@ -202,7 +202,7 @@ for spec in fds2ascii:gnu_osx test_mpi:ompi_gnu_osx; do
   [[ $prog != test_mpi ]] || exe=test_mpi
   cp "$ROOT/fds/Utilities/$prog/$target/$exe" "$APPS/$prog"
 done
-run_build "$ROOT/bot/Bundlebot/nightly" ./make_smvapps.sh smokeview
+run_build "$ROOT/bot/Bundlebot/nightly" ./scripts/make_smvapps.sh smokeview
 
 NAME=${BUNDLE_FDS_TAG}_${BUNDLE_SMV_TAG}_macos_$(uname -m)
 if (( ALLOW_MANUAL_REVISION_MISMATCH )); then NAME=${NAME}_manuals_test; fi

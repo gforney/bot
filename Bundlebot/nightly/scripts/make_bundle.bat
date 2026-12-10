@@ -14,7 +14,7 @@ set smvversion=%SMVEDITION%
 
 :: get git root directory
 
-set scriptdir=%~dp0
+set scriptdir=%~dp0..
 set curdir=%CD%
 set logdir=%curdir%\output
 cd %scriptdir%\..\..\..
@@ -128,7 +128,7 @@ set curdir=%CD%
 
 :: copy run-time mpi files
 cd %scriptdir%
-call copy_oneapi_libs.bat %out_bin%
+call "%~dp0copy_oneapi_libs.bat" %out_bin%
 cd %CURDIR%
 
 CALL :COPY  %bundle_dir%\smv\pnginfo.exe    %out_smv%\pnginfo.exe
@@ -243,8 +243,8 @@ call :IS_FILE_INSTALLED clamscan
 if not exist %basedir% error ***error: %basedir% does not exist
 if %ERRORLEVEL% == 1 goto elsescan
   if not exist %basedir% goto elsescan
-  set ADDSHA256=%scriptdir%\add_sha256.bat
-  set CSV2HTML=%scriptdir%\csv2html.bat
+  set ADDSHA256=%scriptdir%\scripts\add_sha256.bat
+  set CSV2HTML=%scriptdir%\scripts\csv2html.bat
   set scanlog=%logdir%\%basename%_log.txt
   set preamble=%logdir%\preamble.csv
   set summary=%logdir%\summary.txt

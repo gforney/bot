@@ -155,7 +155,7 @@ fi
 echo "*** get smv repo revision"
 if [ "$BUNDLETYPE" == "nightly" ]; then
   cd $GITROOT/bot/Bundlebot/nightly
-  ./get_hash_revisions.sh $outputdir $USE_CURRENT >& $outputdir/stage1_hash
+  ./scripts/get_hash_revisions.sh $outputdir $USE_CURRENT >& $outputdir/stage1_hash
   smv_hash=`head -1 $outputdir/SMV_HASH`
 else
   ERROR=
@@ -177,7 +177,7 @@ fi
 
 cd $GITROOT/bot/Bundlebot/nightly
 echo "*** cloning smv repo"
-./clone_smvrepo.sh $smv_hash $BUNDLETYPE >& $outputdir/stage2_clone
+./scripts/clone_smvrepo.sh $smv_hash $BUNDLETYPE >& $outputdir/stage2_clone
 cd $GITROOT/smv
 git tag -a $BUNDLE_SMV_TAG -m "tag for smokeview release" >> $outputdir/stage2_clone 2>&1
 
@@ -209,12 +209,12 @@ fi
 #*** build apps
 
 cd $GITROOT/bot/Bundlebot/nightly
-./make_smvapps.sh "$BUNDLETYPE"
+./scripts/make_smvapps.sh "$BUNDLETYPE"
 
 #*** make bundle
 
 echo "*** bundling smokeview"
-$GITROOT/bot/Bundlebot/nightly/assemble_smvbundle.sh $smv_revision $GITROOTBASE $PLATFORMLABEL $SCAN_BUNDLE
+$GITROOT/bot/Bundlebot/nightly/scripts/assemble_smvbundle.sh $smv_revision $GITROOTBASE $PLATFORMLABEL $SCAN_BUNDLE
 
 uploaddir=$HOME/.bundle/bundles
 if [ ! -e $uploaddir/${smv_revision}_${PLATFORMLABEL}.sh ]; then
@@ -231,8 +231,8 @@ if [ "$UPLOADBUNDLE" != "" ]; then
     gh release delete-asset SMOKEVIEW_TEST $file -R github.com/$GHOWNER/test_bundles -y
   done
 
-  $GITROOT/bot/Bundlebot/nightly/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}.sh                $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
-  $GITROOT/bot/Bundlebot/nightly/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}_manifest.html     $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
+  $GITROOT/bot/Bundlebot/nightly/scripts/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}.sh                $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
+  $GITROOT/bot/Bundlebot/nightly/scripts/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}_manifest.html     $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
 
   echo "*** upload complete"
 fi

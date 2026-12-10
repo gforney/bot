@@ -1,6 +1,6 @@
 #!/bin/bash
 OUTDIR=$1
-SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." >/dev/null 2>&1 && pwd )"
 CURDIR=`pwd`
 cd $SCRIPTDIR/../../..
 REPOROOT=`pwd`

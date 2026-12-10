@@ -271,7 +271,7 @@ cd $SCRIPTDIR
 
 # Check for an existing nightly bundle when using the latest firebot revisions.
 if [ "$BUNDLETYPE" == "nightly" ] && [ -z "$USE_CURRENT" ]; then
-  $SCRIPTDIR/TestNightly.sh
+  "$SCRIPTDIR/scripts/TestNightly.sh"
   if [ $? -eq 1 ]; then
     exit 1
   fi
@@ -283,9 +283,9 @@ if [ "$BUNDLETYPE" == "nightly" ]; then
   FDS_TAG=
   SMV_TAG=
   if [ "$USE_CURRENT" == "" ]; then
-    $GITROOT/bot/Bundlebot/nightly/getGHfile.sh FDS_INFO.txt
+    $GITROOT/bot/Bundlebot/nightly/scripts/getGHfile.sh FDS_INFO.txt
   else
-    $SCRIPTDIR/make_info.sh  >      FDS_INFO.txt
+    "$SCRIPTDIR/scripts/make_info.sh"  >      FDS_INFO.txt
   fi
   FDS_HASH=`grep FDS_HASH  FDS_INFO.txt | awk '{print $2}'`
   SMV_HASH=`grep SMV_HASH  FDS_INFO.txt | awk '{print $2}'`
@@ -371,11 +371,11 @@ if [ "$ONLY_INSTALLER" == "" ]; then
 #*** a nightly bundle - clone fds and smv repos
 
       echo "*** cloning fds"
-      ./clone_repo.sh -F -N -r $FDS_HASH > $OUTPUTDIR/clone_fds 2>&1
+      ./scripts/clone_repo.sh -F -N -r $FDS_HASH > $OUTPUTDIR/clone_fds 2>&1
       echo "*** fds cloned"
 
       echo "*** cloning smv"
-      ./clone_repo.sh -S -N -r $SMV_HASH > $OUTPUTDIR/clone_smv 2>&1
+      ./scripts/clone_repo.sh -S -N -r $SMV_HASH > $OUTPUTDIR/clone_smv 2>&1
       echo "*** smv cloned"
     fi
   else
@@ -383,12 +383,12 @@ if [ "$ONLY_INSTALLER" == "" ]; then
 #*** a release bundle - clone all repos except for bot
 
     echo "*** cloning all repos "
-    ./clone_all_repos.sh  $OUTPUTDIR > $OUTPUTDIR/clone_all 2>&1
+    ./scripts/clone_all_repos.sh  $OUTPUTDIR > $OUTPUTDIR/clone_all 2>&1
     echo all repos clone complete
   fi
 
-  ./make_smvapps.sh "$BUNDLETYPE"
-  ./make_fdsapps.sh
+  ./scripts/make_smvapps.sh "$BUNDLETYPE"
+  ./scripts/make_fdsapps.sh
 fi
 
 if [ "$BUNDLETYPE" != "nightly" ]; then
@@ -441,8 +441,8 @@ fi
 
 return_code=0
 error_log=$SCRIPTDIR/output/error_nightly.log
-./copy_pubs.sh fds $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
-./copy_pubs.sh smv $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
+./scripts/copy_pubs.sh fds $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
+./scripts/copy_pubs.sh smv $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
 
 if [ "$return_code" == "1" ]; then
   cat $error_log
@@ -483,7 +483,7 @@ viruslog=$OUTPUTDIR/fdssmv_virus.log
 
 cd $SCRIPTDIR
 echo "*** building installer"
-./assemble_bundle.sh $FDSREV $SMVREV ${BUNDLE_PREFIX_ARG} ${SCAN_BUNDLE}
+./scripts/assemble_bundle.sh $FDSREV $SMVREV ${BUNDLE_PREFIX_ARG} ${SCAN_BUNDLE}
 assemble_bundle_status=$?
 
 echo "*** virus scan summary"
@@ -510,7 +510,7 @@ if [[ "$UPLOADBUNDLE" == "1" ]]; then
       cd $REPO_ROOT/fds
       FDS_SHORT_HASH=`git rev-parse --short HEAD`
       cd $SCRIPTDIR
-      ./setreleasetitle.sh fds $FDS_SHORT_HASH $GHOWNER
+      ./scripts/setreleasetitle.sh fds $FDS_SHORT_HASH $GHOWNER
     fi
   else
     echo ***error: virus detected in bundle, bundle not uploaded

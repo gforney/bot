@@ -8,7 +8,7 @@ if NOT "x%smv_hash%" == "x" goto skip_smv_hash
   set SMV_HASH=%smv_hash%
 :skip_smv_hash
 
-set scriptdir=%~dp0
+set scriptdir=%~dp0..
 cd %scriptdir%
 cd ..\..\..
 set REPOROOT=%CD%

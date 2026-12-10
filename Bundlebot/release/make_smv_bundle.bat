@@ -82,8 +82,8 @@ set logdir=%nightlydir%\output
 if not exist %bundles%\%zipbase% error ***error: %bundles%\%zipbase% does not exist
 if %ERRORLEVEL% == 1 goto elsescan
   if not exist %bundles%\%zipbase% goto elsescan
-  set ADDSHA256=%nightlydir%\add_sha256.bat
-  set CSV2HTML=%nightlydir%\csv2html.bat
+  set ADDSHA256=%nightlydir%\scripts\add_sha256.bat
+  set CSV2HTML=%nightlydir%\scripts\csv2html.bat
   set scanlog=%logdir%\%zipbase%_log.txt
   set vscanlog=%logdir%\%zipbase%.csv
   set preamble=%logdir%\preamble.csv

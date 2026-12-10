@@ -3,7 +3,7 @@ setlocal
 set error=0
 set type=%1
 
-set scriptdir=%~dp0
+set scriptdir=%~dp0..
 set curdir=%CD%
 cd %scriptdir%\..\..\..
 set GITROOT=%CD%

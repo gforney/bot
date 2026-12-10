@@ -86,7 +86,7 @@ BUILDFDSLIB()
 {
   FDSLIB=$1
   cdir=`pwd`
-  source ./build_fdslib.sh $FDSLIB >> $outputdir/compile_$FDSLIB.log 2>&1
+  source ./scripts/build_fdslib.sh $FDSLIB >> $outputdir/compile_$FDSLIB.log 2>&1
   cd $cdir
 }
 
