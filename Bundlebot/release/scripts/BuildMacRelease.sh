@@ -3,8 +3,8 @@
 set -euo pipefail
 
 SCRIPTDIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPOROOT=$(cd "$SCRIPTDIR/../../.." && pwd)
-CONFIG=$SCRIPTDIR/config.sh
+REPOROOT=$(cd "$SCRIPTDIR/../../../.." && pwd)
+CONFIG=$SCRIPTDIR/../config.sh
 MANUALS_REPO=firemodels/test_bundles
 FDS_MANUALS_TAG=FDS_TEST
 SMV_MANUALS_TAG=SMOKEVIEW_TEST
@@ -21,7 +21,7 @@ Manuals must already be uploaded by Firebot and Smokebot at those revisions.
 Builds clean and reset the sibling fds/smv checkouts to the configured commits.
 Sibling hypre/sundials checkouts are reused; missing ones are cloned.
 
-  --config FILE             Bundle configuration (default: adjacent config.sh)
+  --config FILE             Bundle configuration (default: ../config.sh relative to this script)
   --manuals-repo OWNER/REPO Manual release repository (firemodels/test_bundles)
   --fds-manuals-tag TAG     FDS manual release (FDS_TEST)
   --smv-manuals-tag TAG     Smokeview manual release (SMOKEVIEW_TEST)

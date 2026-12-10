@@ -28,7 +28,7 @@ fi
 
 if [ "$new_mac_release" != "" ]; then
   if [ "$(uname -s)" = "Darwin" ]; then
-    exec bash "$(dirname "$0")/BuildMacRelease.sh" "$@"
+    exec bash "$(dirname "$0")/scripts/BuildMacRelease.sh" "$@"
   fi
 fi
 

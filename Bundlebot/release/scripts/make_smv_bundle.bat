@@ -6,7 +6,7 @@ set scan_bundle=%2
 set zipbase=%versionbase%_win
 set SMVEDITION=SMV6
 
-set scriptdir=%~dp0
+set scriptdir=%~dp0..\
 cd %scriptdir%
 cd ..\..\..
 set reporoot=%CD%

@@ -82,7 +82,7 @@ Title Building Smokeview bundle
 
 set scan_smv_bundle=1
 cd %CURDIR%\..\release
-call make_smv_bundle %BUNDLE_SMV_TAG% %scan_smv_bundle%
+call "%~dp0..\release\scripts\make_smv_bundle.bat" %BUNDLE_SMV_TAG% %scan_smv_bundle%
 
 cd %CURDIR%
 
