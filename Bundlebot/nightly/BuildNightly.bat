@@ -21,7 +21,6 @@ set UPLOAD_BUNDLE=
 set FDS_TAG=
 set SMV_TAG=
 set LOGFILE=%userprofile%\.bundle\logfile.txt
-set EMAILTO=
 set ONLY_INSTALLER=0
 set USE_CURRENT=
 set FORCE_BUILD=
@@ -66,14 +65,6 @@ if exist %REPOROOT%\webpages goto endif2
   cd %BUNDLESCRIPTDIR%
   exit /b 1
 :endif2
-
-set EMAIL=%BOTREPO%\Scripts\email_insert.bat
-set EMAILEXE=%userprofile%\bin\mailsend.exe
-if "x%EMAILTO%" == "x" goto endif3
-  if exist %EMAILEXE% goto endif3
-    echo ***warning: email program %EMAILEXE% does not exist
-    set EMAILTO=
-:endif3
 
 if %ONLY_INSTALLER% == 1 goto skip1
 :: bring the webpages and wiki repos up to date
@@ -144,9 +135,6 @@ if "x%SMV_TAG%" == "x" goto skip_smvtag
 echo             SMV repo tag: %SMV_TAG%                     >> %LOGFILE%
 :skip_smvtag
 
-if NOT "%EMAILTO%" == "" (
-  echo                    email: %EMAILTO%                   >> %LOGFILE%
-)
 echo.                                                        >> %LOGFILE%
 
 type %LOGFILE%
@@ -221,10 +209,6 @@ if "x%UPLOAD_BUNDLE%" == "x" goto skip_upload
        gh release upload FDS_TEST %fullfilebase%.exe -R github.com/%UPLOADOWNER%/test_bundles --clobber
 :skip_upload
 
-if "x%EMAILTO%" == "x" goto endif5
-  call %EMAIL% %EMAILTO% "PC bundle %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% created on %COMPUTERNAME%" %LOGFILE%
-:endif5
-
 goto eof
 
 
@@ -243,7 +227,6 @@ echo -C - build apps using current revisions and branches without cloning
 echo -F - build the nightly bundle even if it already exists
 echo -h - display this message
 echo -I - only build installer, assume repos are already cloned and apps are already built
-echo -m mailtto - send email to mailto
 echo -N - skip virus scanning for this bundle
 echo -R - create a release bundle using settings in ..\release\config.bat
 echo -u - upload bundle to github.com/%username%/test_bundles/releases/tag/FDS_TEST
@@ -274,11 +257,6 @@ exit /b 0
  if "%1" EQU "-I" (
    set ONLY_INSTALLER=1
    set valid=1
- )
- if "%1" EQU "-m" (
-   set EMAILTO=%2
-   set valid=1
-   shift
  )
  if "%1" EQU "-N" (
    set SKIP_VIRUS_SCAN=-N
