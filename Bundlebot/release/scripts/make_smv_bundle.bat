@@ -34,7 +34,7 @@ if exist %smvdir% echo ***error: %smvdir% was not deleted
 
 mkdir %smvdir%
 
-CALL :COPY  "%scriptdir%..\nightly\set_path.bat" "%smvdir%\set_path.bat"
+CALL :COPY  "%scriptdir%..\nightly\scripts\set_path.bat" "%smvdir%\set_path.bat"
 CALL :COPY  %reporoot%\smv\Build\smokeview\intel_win\smokeview_win.exe %smvdir%\smokeview.exe
 
 echo copying .png files
