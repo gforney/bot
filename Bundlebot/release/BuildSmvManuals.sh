@@ -1,14 +1,7 @@
 #!/bin/bash
 
 MAILTO=
-if [ "$BUNDLE_EMAIL" != "" ]; then
-  MAILTO="-m $BUNDLE_EMAIL"
-fi
-
 OWNER="-o firemodels"
-if [ "$BUNDLE_OWNER" != "" ]; then
-  OWNER="-o $BUNDLE_OWNER"
-fi
 
 PROCEED=
 

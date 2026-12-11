@@ -9,10 +9,7 @@ cd ../../../fds/Build/Scripts
 # Decide compilers
 source ../Scripts/set_compilers.sh
 
-# Set FIREMODELS environment variable if it is not already exists.
-if [ -z "${FIREMODELS}" ]; then
-    export FIREMODELS="$(readlink -f "$(pwd)/../../../")"
-fi 
+export FIREMODELS="$(readlink -f "$(pwd)/../../../")"
 
 if [ "$BUILDLIB" == "hypre" ]; then
    # build hypre

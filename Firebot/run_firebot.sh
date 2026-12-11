@@ -98,9 +98,7 @@ else
   echo "***error: firebot not running in the bot/Firebot directory"
   exit 1
 fi
-if [ "$FIREMODELS" == "" ]; then
-  export FIREMODELS=$repo
-fi
+export FIREMODELS=$repo
 
 echo $0 $* > command.firebot
 
@@ -134,6 +132,7 @@ WEB_ROOT=
 CLONEFILE=
 PROCEED=
 FDSSUMMARY=
+EMAIL=
 
 #*** checking to see if a queing system is available
 notfound=`sinfo 2>&1 | tail -1 | grep "not found" | wc -l`

@@ -381,8 +381,8 @@ compile_smv_utilities()
 
 # fds2asci
   echo "      fds2ascii"
-  cd $fdsrepo/Utilities/fds2ascii/${COMPILER}_${platform}${size}
-  rm -f *.o fds2ascii_${platform}${size}
+  cd $fdsrepo/Utilities/fds2ascii/${COMPILER}_${platform}
+  rm -f *.o fds2ascii_${platform}
   ./make_fds2ascii.sh >> $OUTPUT_DIR/stage2_build_smv_utilities 2>&1
   echo "" >> $OUTPUT_DIR/stage2_build_fds_utilities 2>&1
 
@@ -935,11 +935,11 @@ save_build_status()
    then
      echo "" >> $ERROR_LOG
      run_status=failure
-     echo "Build failure;$FDS_DATE;$FDS_SHORTHASH;$FDS_LONGHASH;${FDS_REVISION};$FDSBRANCH;$STOP_TIME_INT;3;$TOTAL_FDS_TIMES;$HOST;$SMV_LONGHASH;${SMV_REVISION};$SMV_DATE" > "$HISTORY_DIR/${FDS_REVISION}.txt"
+     echo "Build failure;$FDS_DATE;$FDS_SHORTHASH;$FDS_LONGHASH;${FDS_REVISION};$FDSBRANCH;$STOP_TIME_INT;3;;$HOST;$SMV_LONGHASH;${SMV_REVISION};$SMV_DATE" > "$HISTORY_DIR/${FDS_REVISION}.txt"
      cat $ERROR_LOG > "$HISTORY_DIR/${FDS_REVISION}_errors.txt"
    # No errors or warnings
    else
-      echo "Build success!;$FDS_DATE;$FDS_SHORTHASH;$FDS_LONGHASH;${FDS_REVISION};$FDSBRANCH;$STOP_TIME_INT;1;$TOTAL_FDS_TIMES;$HOST;$SMV_LONGHASH;${SMV_REVISION};$SMV_DATE" > "$HISTORY_DIR/${FDS_REVISION}.txt"
+      echo "Build success!;$FDS_DATE;$FDS_SHORTHASH;$FDS_LONGHASH;${FDS_REVISION};$FDSBRANCH;$STOP_TIME_INT;1;;$HOST;$SMV_LONGHASH;${SMV_REVISION};$SMV_DATE" > "$HISTORY_DIR/${FDS_REVISION}.txt"
       touch $FIREBOT_PASS
       echo $SMVREPO_HASH > $SMVREPO_HASHFILE
       echo $FDSREPO_HASH > $FDSREPO_HASHFILE
@@ -1066,7 +1066,7 @@ fi
 #  upload guides to github
    if [[ "$UPLOADGUIDES" == "1" ]]; then
      cd $firebotdir
-     GITURL=https://github.com/$GH_OWNER/$GH_REPO/releases/tag/$GH_FDS_TAG
+     GITURL=https://github.com/$GH_OWNER/$GH_REPO/releases/tag/FDS_TEST
      echo "Bundles, Guides, Summary:  $GITURL" >> $TIME_LOG
      $SummaryGH &> $OUTPUT_DIR/stage6_summary_github
      if [[ ! -s $ERROR_LOG ]]; then
@@ -1336,20 +1336,20 @@ REGULARCASES=
 
 GNU_COMPILER=gnu_
 
-FDSGNU_DB_DIR=$fdsrepo/Build/${GNU_MPI}${GNU_COMPILER}${platform}${size}_db
+FDSGNU_DB_DIR=$fdsrepo/Build/${GNU_MPI}${GNU_COMPILER}${platform}_db
 FDSGNU_DB_EXE=
 
-FDS_OPENMP_DB_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}_openmp${size}_db
-FDS_OPENMP_DB_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}_openmp${size}_db
+FDS_OPENMP_DB_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}_openmp_db
+FDS_OPENMP_DB_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}_openmp_db
 
-FDS_DB_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}${size}_db
-FDS_DB_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}${size}_db
+FDS_DB_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}_db
+FDS_DB_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}_db
 
-FDS_OPENMP_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}_openmp${size}
-FDS_OPENMP_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}_openmp${size}
+FDS_OPENMP_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}_openmp
+FDS_OPENMP_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}_openmp
 
-FDS_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}${size}
-FDS_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}${size}
+FDS_DIR=$fdsrepo/Build/${MPI_TYPE}_${COMPILER}_${platform}
+FDS_EXE=fds_${MPI_TYPE}_${COMPILER}_${platform}
 
 #*** clean repos
 echo "Status"

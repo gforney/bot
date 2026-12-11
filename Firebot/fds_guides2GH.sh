@@ -1,9 +1,5 @@
 #!/bin/bash
 CURDIR=`pwd`
-if [ "$GH_FDS_TAG" == "" ]; then
-  echo "***error: GH_FDS_TAG variable not defined"
-  exit 1
-fi
 
 cd ../../fds
 FDSREPO=`pwd`
@@ -29,7 +25,7 @@ UPLOADINFO ()
   echo "FDS_REVISION $F_REVISION" >> $DIR/$FDSINFO
   echo "SMV_HASH     $S_HASH"     >> $DIR/$FDSINFO
   echo "SMV_REVISION $S_REVISION" >> $DIR/$FDSINFO
-  gh release upload $GH_FDS_TAG $DIR/$FDSINFO -R github.com/$GH_OWNER/$GH_REPO --clobber
+  gh release upload FDS_TEST $DIR/$FDSINFO -R github.com/$GH_OWNER/$GH_REPO --clobber
   rm -f $DIR/$FDSINFO
 }
 
@@ -39,7 +35,7 @@ UPLOADGUIDE ()
   FULLFILE=$MANDIR/$FILE/${FILE}.pdf
   if [ -e $FULLFILE ]; then
     echo ***Uploading $FILE
-    gh release upload $GH_FDS_TAG $FULLFILE -R github.com/$GH_OWNER/$GH_REPO --clobber
+    gh release upload FDS_TEST $FULLFILE -R github.com/$GH_OWNER/$GH_REPO --clobber
   else
     echo ***error: $FULLFILE not found
   fi
@@ -60,7 +56,7 @@ UPLOADFIGURES ()
   cd $TARHOME
   gzip $tarfile
   echo ***Uploading $tarfile.gz
-  gh release upload $GH_FDS_TAG $TARHOME/$tarfile.gz -R github.com/$GH_OWNER/$GH_REPO --clobber
+  gh release upload FDS_TEST $TARHOME/$tarfile.gz -R github.com/$GH_OWNER/$GH_REPO --clobber
 }
 UPLOADGUIDE FDS_Config_Management_Plan
 UPLOADGUIDE FDS_Technical_Reference_Guide

@@ -1313,9 +1313,7 @@ if [ "$USE_FDS_CACHE" != "" ]; then
   cp $FDSDEBUG $fdsrepo/Build/impi_intel_linux_db/fds_impi_intel_linux_db
   cp $FDSRELEASE $fdsrepo/Build/impi_intel_linux/fds_impi_intel_linux
 else
-  if [ -z "${FIREMODELS}" ]; then
-    export FIREMODELS=$REPOROOT
-  fi 
+  export FIREMODELS=$REPOROOT
 
 # build fds apps
 
