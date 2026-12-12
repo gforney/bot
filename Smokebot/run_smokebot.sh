@@ -19,9 +19,9 @@ echo "-G rootdir - specify github root directory"
 echo "-h - display this output"
 echo "-k - kill smokebot if it is running"
 if [ "$EMAIL" != "" ]; then
-  echo "-m email_address - email results to email_address [default: $EMAIL]"
+  echo "-m email_address - email results (quote a space-separated recipient list) [default: $EMAIL]"
 else
-  echo "-m email_address - email results to email_address"
+  echo "-m email_address - email results (quote a space-separated recipient list)"
 fi
 echo "-M - make movies"
 echo "-o - specify GH_OWNER when uploading manuals. [default: $GH_OWNER]"
@@ -108,6 +108,8 @@ QUEUE=firebot
 
 #*** parse command line options
 
+mail_options=()
+
 while getopts 'fF:G:hJkm:Mo:q:r:R:s:T:Uw:W:' OPTION
 do
 case $OPTION  in
@@ -130,7 +132,7 @@ case $OPTION  in
    KILL_SMOKEBOT=1
    ;;
   m)
-   EMAIL="$OPTARG"
+   mail_options=(-m "$OPTARG")
    ;;
   M)
    MOVIE="-M"
@@ -253,15 +255,15 @@ fi
 
 QUEUE="-q $QUEUE"
 
-if [ "$EMAIL" != "" ]; then
-  EMAIL="-m $EMAIL"
+if (( ${#mail_options[@]} == 0 )) && [[ -n "$EMAIL" ]]; then
+  mail_options=(-m "$EMAIL")
 fi
 
 #*** run smokebot
 
 touch $smokebot_pid
 cd $CURDIR
-./smokebot.sh $SIZE $CPUS_PER_TASK $CLONE_REPOS $REPOROOTOPT $FOPT $FORCECLONE $WEB_DIR $WEB_ROOT $QUEUE $UPLOAD $EMAIL $MOVIE "$@"
+./smokebot.sh $SIZE $CPUS_PER_TASK $CLONE_REPOS $REPOROOTOPT $FOPT $FORCECLONE $WEB_DIR $WEB_ROOT $QUEUE $UPLOAD "${mail_options[@]}" $MOVIE "$@"
 rm -f $smokebot_pid
 
  

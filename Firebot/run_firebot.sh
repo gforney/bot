@@ -21,7 +21,7 @@ echo "-C - clone repos (same as -R master)."
 echo "-f - force firebot run."
 echo "-h - display this message."
 echo "-k - kill currently running firebot and all processes and jobs it started."
-echo "-m email_address - email firebot results to email_address."
+echo "-m email_address - email firebot results (quote a space-separated recipient list)"
 echo "-q queue - specify queue [default: $QUEUE]."
 echo "-R branch_name - clone repos using branches named branch_name."
 echo "-y - answer yes when asked to proceed (used when running from crontab)."
@@ -146,6 +146,8 @@ QUEUE=`sinfo -ho "%P" | grep *$ | sed -e 's/[*]$//'`
 
 #*** parse command line options
 
+mail_options=()
+
 while getopts 'Cfhkm:o:q:r:R:Uw:W:y' OPTION
 do
 case $OPTION  in
@@ -163,7 +165,7 @@ case $OPTION  in
    KILL_FIREBOT="1"
    ;;
   m)
-   EMAIL="$OPTARG"
+   mail_options=(-m "$OPTARG")
    ;;
   o)
    export GH_OWNER="$OPTARG"
@@ -254,8 +256,8 @@ if [[ -e $firebot_pid ]] && [[ "$FORCE" == "" ]] ; then
   exit 1
 fi
 
-if [[ "$EMAIL" != "" ]]; then
-  EMAIL="-m $EMAIL"
+if (( ${#mail_options[@]} == 0 )) && [[ -n "$EMAIL" ]]; then
+  mail_options=(-m "$EMAIL")
 fi
 
 cd $CURDIR
@@ -306,7 +308,7 @@ QUEUE="-q $QUEUE"
 
 touch $firebot_pid
 firebot_status=0
-./firebot.sh -p $firebot_pid $BRANCH $UPLOADGUIDES $QUEUE $CLONE_REPOS $FDSSUMMARY $CLONEFILE $EMAIL $WEB_ROOT $WEB_DIR "$@"
+./firebot.sh -p $firebot_pid $BRANCH $UPLOADGUIDES $QUEUE $CLONE_REPOS $FDSSUMMARY $CLONEFILE "${mail_options[@]}" $WEB_ROOT $WEB_DIR "$@"
 firebot_status=$?
 rm -f $firebot_pid
 exit $firebot_status
