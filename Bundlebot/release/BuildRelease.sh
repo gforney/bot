@@ -5,11 +5,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/../bundle_lock.sh" || exit 1
 OWNER=`whoami`
 
 stop_release=0
-while getopts "hkno:" option; do
+while getopts "hko:" option; do
   case "$option" in
     h) echo "Usage: BuildRelease.sh [-h] [-k] [-n] [-o owner]"; exit 0 ;;
     k) stop_release=1 ;;
-    n) new_mac_release=1 ;;
     o) OWNER=$OPTARG ;;
     *) exit 1 ;;
   esac
@@ -24,12 +23,6 @@ fi
 if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ]; then
   echo "Error: bundles cannot be built on Intel Macs, only ARM Macs are supported." >&2
   exit 1
-fi
-
-if [ "$new_mac_release" != "" ]; then
-  if [ "$(uname -s)" = "Darwin" ]; then
-    exec bash "$(dirname "$0")/BuildMacRelease.sh" "$@"
-  fi
 fi
 
 bundle_lock_acquire BuildRelease.pid || exit 1
