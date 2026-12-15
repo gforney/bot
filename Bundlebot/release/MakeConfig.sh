@@ -46,9 +46,7 @@ if [ "$OS" == "" ]; then
   BOTHASH=`git rev-parse --short HEAD`
   export BOTVERSION BOTHASH
   ./MakeConfig.sh -b "$base_tag" -c "$cfast_tag" -s "$smv_tag" -o BASH > config.sh
-  cp config.sh history/config_${base_tag}.sh
   ./MakeConfig.sh -b "$base_tag" -c "$cfast_tag" -s "$smv_tag" -o DOS  > config.bat
-  cp config.bat history/config_${base_tag}.bat
   exit
 fi
 ERROR=1
