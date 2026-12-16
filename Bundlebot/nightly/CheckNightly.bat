@@ -8,9 +8,6 @@ set "grep=%~dp0..\..\Scripts\grep.bat"
 call :getopts %*
 
 set CURDIR=%CD%
-cd ..\..\Scripts
-set EMAIL=%CD%\email_insert.bat
-cd %CURDIR%
 
 set INFO=FDS_INFO.txt
 if exist %INFO% erase %INFO%
@@ -34,8 +31,6 @@ call :SCANVIRUSLOG %VIRUSLOG%
 set VIRUSSTATUS="No Windows viruses found in %FDS_REVISION%_%SMV_REVISION%_nightly_win bundle"
 if NOT %ninfected% == 0 set VIRUSSTATUS="***error: %ninfected% viruses found in %FDS_REVISION%_%SMV_REVISION%_nightly_win bundle"
 
-call %EMAIL% %emailto% %VIRUSSTATUS% %SCANSUMMARY%
-
 goto eof
 ::-----------------------------------------------------------------------
 :usage
@@ -48,7 +43,6 @@ goto eof
   echo.
   echo Options:
   echo -h - display this message
-  echo -m mailtto - send email to mailto
   exit /b 0
 
 ::-----------------------------------------------------------------------
@@ -74,11 +68,6 @@ goto eof
     set stopscript=1
     exit /b
   )
-  if "%1" EQU "-m" (
-    set emailto=%2
-    set valid=1
-    shift
-  )
   shift
   if %valid% == 0 (
     echo.
@@ -93,3 +82,4 @@ goto eof
   exit /b 0
 
 :eof
+

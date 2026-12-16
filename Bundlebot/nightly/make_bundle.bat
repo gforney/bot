@@ -48,7 +48,7 @@ if "%nightly%" == "yes" set NIGHTLYLABEL=_nightly
 
 set  in_shortcut=%userprofile%\.bundle\BUNDLE\WINDOWS\repoexes
 
-call %GITROOT%\bot\Scripts\get_repo_info %GITROOT%\fds 1 > FDSREPODATE.out
+call %GITROOT%\bot\Scripts\get_repo_info.bat %GITROOT%\fds 1 > FDSREPODATE.out
 set /p FDSREPODATE=<FDSREPODATE.out
 erase FDSREPODATE.out
 
@@ -369,3 +369,4 @@ exit /b
 
 :EOF
 exit /b %returncode%
+ 
