@@ -11,7 +11,9 @@ mkdir "%BUNDLE_LOCK_PATH%" 2>nul
 if errorlevel 1 (
   if exist "%BUNDLE_LOCK_PATH%\" (
     if "%~2"=="-f" (
-      echo Warning: overriding bundle lock "%BUNDLE_LOCK_PATH%". 1>&2
+      echo Warning: taking ownership of stale bundle lock "%BUNDLE_LOCK_PATH%". 1>&2
+      set "BUNDLE_BUILD_LOCK=%BUNDLE_LOCK_PATH%"
+      set "BUNDLE_LOCK_OWNED=1"
       exit /b 0
     )
     echo Another bundle build holds "%BUNDLE_LOCK_PATH%". 1>&2

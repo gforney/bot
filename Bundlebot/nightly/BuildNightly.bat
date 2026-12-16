@@ -104,6 +104,8 @@ if "x%IS_RELEASE%" == "x" goto else4
   erase output\SMV_REVISION
 :endif4
 
+call make_bundle %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% "%SKIP_VIRUS_SCAN%" --clean-staging || exit /b 4
+
 set FDS_BRANCH_BUNDLER=nightly
 set SMV_BRANCH_BUNDLER=nightly
 if "%NIGHTLY%" == "no" set FDS_BRANCH_BUNDLER=release
@@ -185,11 +187,12 @@ call copy_pubs smokebot %DOWNLOADOWNER% || exit /b 1
 echo ***making bundle
 
 cd %BUNDLESCRIPTDIR%
-call make_bundle %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% %SKIP_VIRUS_SCAN%
+call make_bundle %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% "%SKIP_VIRUS_SCAN%" --staging-cleaned
 set HAVEVIRUS=%ERRORLEVEL%
 
 cd %BUNDLESCRIPTDIR%
 
+if %HAVEVIRUS% == 4 exit /b 4
 if %HAVEVIRUS% GEQ 2 (
   echo ***warning: Virus scan unavailable or failed. Keeping the local bundle and skipping upload.
   goto skip_upload

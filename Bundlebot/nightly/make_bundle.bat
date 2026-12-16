@@ -46,6 +46,13 @@ if "x%SMV_REVISION_ARG%" == "x" goto skip_smv_version
 set NIGHTLYLABEL=
 if "%nightly%" == "yes" set NIGHTLYLABEL=_nightly
 
+set "basename=%fds_version%_%smv_version%%NIGHTLYLABEL%_win"
+set "basedir=%upload_dir%\%basename%"
+if "%~5"=="--staging-cleaned" goto staging_ready
+call :clean_staging || exit /b 4
+if "%~5"=="--clean-staging" exit /b 0
+:staging_ready
+
 set  in_shortcut=%userprofile%\.bundle\BUNDLE\WINDOWS\repoexes
 
 call %GITROOT%\bot\Scripts\get_repo_info.bat %GITROOT%\fds 1 > FDSREPODATE.out
@@ -55,14 +62,11 @@ erase FDSREPODATE.out
 set FDSREPODATE=_%FDSREPODATE%
 set FDSREPODATE=
 
-set basename=%fds_version%_%smv_version%%FDSREPODATE%%NIGHTLYLABEL%_win
 echo %basename%> %TEMP%\fds_smv_basename.txt
 set getrepoinfo=%GITROOT%\bot\Scripts\get_repo_info.bat
 
 set in_pdf=%userprofile%\.bundle\pubs
 set smv_forbundle=%GITROOT%\smv\Build\for_bundle
-
-set basedir=%upload_dir%\%basename%
 
 set out_bundle=%basedir%\firemodels
 set out_bin=%out_bundle%\%fdsversion%\bin
@@ -88,12 +92,7 @@ set copyCFASTcases=%GITROOT%\bot\Bundlebot\fds\scripts\copyCFASTcases.bat
 
 set fds_forbundle=%GITROOT%\bot\Bundlebot\nightly\fds_forbundle
 
-:: erase the temporary bundle directory if it already exists
-
-if exist %basedir% rmdir /s /q %basedir%
-if exist %basedir% echo ***error: %basedir% was not deleted
-
-mkdir %basedir%
+mkdir "%basedir%" || exit /b 4
 mkdir %out_bundle%
 mkdir %out_bundle%\%fdsversion%
 mkdir %out_bundle%\%smvversion%
@@ -369,4 +368,17 @@ exit /b
 
 :EOF
 exit /b %returncode%
- 
+
+:clean_staging
+:: erase the temporary bundle directory if it already exists
+
+for %%I in ("%basedir%") do if /i not "%%~dpI"=="%upload_dir%\" (
+  echo ***error: invalid bundle staging directory "%basedir%". 1>&2
+  exit /b 4
+)
+if exist "%basedir%\" rmdir /s /q "%basedir%"
+if exist "%basedir%" (
+  echo ***error: could not remove bundle staging directory "%basedir%". 1>&2
+  exit /b 4
+)
+exit /b 0
