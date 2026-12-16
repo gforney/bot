@@ -70,7 +70,19 @@ CPDIR ()
   if [ ! -e $FROMDIR ]; then
     echo "***error: the directory $FROMDIR does not exist"
   else
-    cp -r $FROMDIR $TODIR
+    if ! (
+      set -o pipefail
+      if [ -d "$TODIR" ]; then
+        tar --exclude='.gitignore' -cf - -C "$(dirname "$FROMDIR")" "$(basename "$FROMDIR")" |
+          tar -xf - -C "$TODIR"
+      else
+        mkdir -- "$TODIR" &&
+          tar --exclude='.gitignore' -cf - -C "$FROMDIR" . | tar -xf - -C "$TODIR"
+      fi
+    ); then
+      echo "***error: could not copy $FROMDIR to $TODIR" >&2
+      return 1
+    fi
   fi
   if [ -e $TODIR ]; then
     echo "*** $TODIR copied"

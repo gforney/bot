@@ -212,16 +212,14 @@ set RUNCFAST=call %copyCFASTcases%
 echo.
 echo *** copying fds example files
 echo.
-robocopy %fds_examples% %out_fdsexamples% /E /NFL /NDL /NP /NJH
+robocopy %fds_examples% %out_fdsexamples% /E /NFL /NDL /NP /NJH /XF .gitignore
 erase %out_fdsexamples%\*.sh
-erase %out_fdsexamples%\.gitignore
 rmdir /s /q %out_fdsexamples%\scripts
 
 echo.
 echo *** copying smv example files
 echo.
-robocopy %smv_examples% %out_smvexamples% /E /NFL /NDL /NP /NJH
-erase %out_smvexamples%\.gitignore
+robocopy %smv_examples% %out_smvexamples% /E /NFL /NDL /NP /NJH /XF .gitignore
 if exist "%out_smvexamples%\Hash\" rmdir /s /q "%out_smvexamples%\Hash"
 rmdir /s /q %out_smvexamples%\scripts
 
