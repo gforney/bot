@@ -213,7 +213,7 @@ set RUNCFAST=call %copyCFASTcases%
 echo.
 echo *** copying fds example files
 echo.
-robocopy %fds_examples% %out_fdsexamples% /E
+robocopy %fds_examples% %out_fdsexamples% /E /NFL /NDL /NP /NJH
 erase %out_fdsexamples%\*.sh
 erase %out_fdsexamples%\.gitignore
 rmdir /s /q %out_fdsexamples%\scripts
@@ -221,7 +221,7 @@ rmdir /s /q %out_fdsexamples%\scripts
 echo.
 echo *** copying smv example files
 echo.
-robocopy %smv_examples% %out_smvexamples% /E
+robocopy %smv_examples% %out_smvexamples% /E /NFL /NDL /NP /NJH
 erase %out_smvexamples%\.gitignore
 if exist "%out_smvexamples%\Hash\" rmdir /s /q "%out_smvexamples%\Hash"
 rmdir /s /q %out_smvexamples%\scripts
@@ -258,7 +258,7 @@ if %ERRORLEVEL% == 1 goto elsescan
   clamscan -r "%basedir%" > "%scanlog%" 2>&1
   if errorlevel 2 (
     echo ***warning: ClamAV scan failed. See "%scanlog%". 1>&2
-    type "%scanlog%" 1>&2
+    findstr /v /r /c:" OK$" "%scanlog%" 1>&2
     set "returncode=3"
     goto endifscan
   )
@@ -270,13 +270,13 @@ if %ERRORLEVEL% == 1 goto elsescan
   for /f "usebackq tokens=1" %%I in ("%nscanlog%") do set "ninfected=%%I"
   if not defined ninfected (
     echo ***warning: No infection count found in "%scanlog%". 1>&2
-    type "%scanlog%" 1>&2
+    findstr /v /r /c:" OK$" "%scanlog%" 1>&2
     set "returncode=3"
     goto endifscan
   )
   set have_virus=1
   if "%ninfected%"=="0" set have_virus=0
-  type %scanlog%
+  findstr /v /r /c:" OK$" "%scanlog%"
   echo.
   if %have_virus% == 1 echo ***error: scan reported a virus in the bundle
   if %have_virus% == 1 set returncode=1

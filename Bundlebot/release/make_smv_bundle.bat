@@ -128,7 +128,7 @@ if %ERRORLEVEL% == 1 goto elsescan
   set have_virus=1
   set /p ninfected=<%nvscanlog%
   if %ninfected% == 0 set have_virus=0
-  type %vscanlog%
+  findstr /v /r /c:",OK$" /c:" OK$" "%vscanlog%"
   echo.
   if %have_virus% == 1 echo ***error: scan reported a virus in the bundle
   if %have_virus% == 1 set returncode=1
