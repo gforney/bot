@@ -213,13 +213,13 @@ botscriptdir=$REPO_ROOT/bot/Scripts
 
 colorbarsdir=$smv_bundle/colorbars
 texturedir=$smv_bundle/textures
-MAKEINSTALLER=$REPO_ROOT/bot/Bundlebot/nightly/make_installer.sh
+MAKEINSTALLER=$REPO_ROOT/bot/Bundlebot/nightly/Scripts/make_installer.sh
 
 fds_cases=$REPO_ROOT/fds/Verification/FDS_Cases.sh
 fds_benchmark_cases=$REPO_ROOT/fds/Verification/FDS_Benchmark_Cases.sh
 smv_cases=$REPO_ROOT/smv/Verification/scripts/SMV_Cases.sh
-copyfdscase=$REPO_ROOT/bot/Bundlebot/nightly/copyfdscase.sh
-copycfastcase=$REPO_ROOT/bot/Bundlebot/nightly/copycfastcase.sh
+copyfdscase=$REPO_ROOT/bot/Bundlebot/nightly/Scripts/copyfdscase.sh
+copycfastcase=$REPO_ROOT/bot/Bundlebot/nightly/Scripts/copycfastcase.sh
 FDSExamplesDirectory=$REPO_ROOT/fds/Verification
 SMVExamplesDirectory=$REPO_ROOT/smv/Verification
 
@@ -366,7 +366,7 @@ if [ $clam_status -eq 1 ]; then
   viruslog=$SCRIPTDIR/output/fdssmv_virus.log
  
   if [ "$TEST_VIRUS" != "" ]; then
-    $SCRIPTDIR/gen_eicar.sh $bundledir/eicar.com
+    $SCRIPTDIR/Scripts/gen_eicar.sh $bundledir/eicar.com
   fi
 
   echo "*** scanning $bundlebase for viruses/malware"

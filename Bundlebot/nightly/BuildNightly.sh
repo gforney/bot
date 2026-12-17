@@ -283,7 +283,7 @@ if [ "$BUNDLETYPE" == "nightly" ]; then
   FDS_TAG=
   SMV_TAG=
   if [ "$USE_CURRENT" == "" ]; then
-    $GITROOT/bot/Bundlebot/nightly/getGHfile.sh FDS_INFO.txt
+    $GITROOT/bot/Bundlebot/nightly/Scripts/getGHfile.sh FDS_INFO.txt
   else
     $SCRIPTDIR/make_info.sh  >      FDS_INFO.txt
   fi
@@ -441,8 +441,8 @@ fi
 
 return_code=0
 error_log=$SCRIPTDIR/output/error_nightly.log
-./copy_pubs.sh fds $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
-./copy_pubs.sh smv $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
+./Scripts/copy_pubs.sh fds $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
+./Scripts/copy_pubs.sh smv $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
 
 if [ "$return_code" == "1" ]; then
   cat $error_log

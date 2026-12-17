@@ -177,12 +177,12 @@ call copy_apps smv || exit /b 1
 echo ***copying fds pubs
 
 cd %BUNDLESCRIPTDIR%
-call copy_pubs firebot  %DOWNLOADOWNER% || exit /b 1
+call "%BUNDLESCRIPTDIR%\Scripts\copy_pubs.bat" firebot  %DOWNLOADOWNER% || exit /b 1
 
 echo ***copying smv pubs
 
 cd %BUNDLESCRIPTDIR%
-call copy_pubs smokebot %DOWNLOADOWNER% || exit /b 1
+call "%BUNDLESCRIPTDIR%\Scripts\copy_pubs.bat" smokebot %DOWNLOADOWNER% || exit /b 1
 
 echo ***making bundle
 

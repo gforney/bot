@@ -101,7 +101,7 @@ WIND2FDSDIR=$GITROOT/smv/Build/wind2fds/${COMPILER}_${platform}
 FORBUNDLE=$GITROOT/smv/Build/for_bundle
 UTILSCRIPTDIR=$GITROOT/smv/Utilities/Scripts
 PLATFORMDIR=$revision\_${LABEL}
-MAKEINSTALLER=$GITROOT/bot/Bundlebot/nightly/make_smv_installer.sh
+MAKEINSTALLER=$GITROOT/bot/Bundlebot/nightly/Scripts/make_smv_installer.sh
 UPLOADDIR=$HOME/.bundle/bundles
 
 if [ ! -d $UPLOADDIR ]; then
@@ -150,7 +150,7 @@ if [ "$scan_bundle" == "1" ]; then
   
  
     if [ "$TEST_VIRUS" != "" ]; then
-      $SCRIPTDIR/gen_eicar.sh $bundledir/eicar.com
+      $SCRIPTDIR/Scripts/gen_eicar.sh $bundledir/eicar.com
     fi
 
     echo ""
