@@ -144,9 +144,9 @@ CURDIR=`pwd`
 if [ "$scan_bundle" == "1" ]; then
   clam_status=`IS_PROGRAM_INSTALLED clamscan`
   if [ $clam_status -eq 1 ]; then
-    scanlog=$SCRIPTDIR/output/${PLATFORMDIR}_log.txt
-    vscanlog=$SCRIPTDIR/output/${PLATFORMDIR}.log
-    csvlog=$SCRIPTDIR/output/${PLATFORMDIR}.csv
+    scanlog=$NIGHTLYDIR/output/${PLATFORMDIR}_log.txt
+    vscanlog=$NIGHTLYDIR/output/${PLATFORMDIR}.log
+    csvlog=$NIGHTLYDIR/output/${PLATFORMDIR}.csv
     bundledir=$HOME/.bundle/bundles/${PLATFORMDIR}
   
  

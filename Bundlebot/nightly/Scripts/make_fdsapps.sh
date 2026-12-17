@@ -1,5 +1,9 @@
 #!/bin/bash
 
+NIGHTLYDIR=$GITROOTDIR/bot/Bundlebot/nightly
+SCRIPTDIR=$NIGHTLYDIR/Scripts
+
+
 # -------------------------------------------------------------
 
 BUILDFDSUTIL()
@@ -86,7 +90,7 @@ BUILDFDSLIB()
 {
   FDSLIB=$1
   cdir=`pwd`
-  source ./build_fdslib.sh $FDSLIB >> $outputdir/compile_$FDSLIB.log 2>&1
+  source $SCRIPTDIR/build_fdslib.sh" $FDSLIB >> $outputdir/compile_$FDSLIB.log 2>&1
   cd $cdir
 }
 

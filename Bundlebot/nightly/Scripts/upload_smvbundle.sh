@@ -15,8 +15,7 @@ fi
 echo uploading $FROM_FILE to github
 gh release upload SMOKEVIEW_TEST $FROM_DIR/$FROM_FILE  -R github.com/$OWNER/test_bundles --clobber
 if [ "`uname`" != "Darwin" ] ; then
-  cd $HOME/$SCRIPTDIR/../../../smv
+  cd $GITROOTDIR/smv
   SMV_SHORT_HASH=`git rev-parse --short HEAD`
-  cd $SCRIPTDIR
-  ./setreleasetitle.sh smv $SMV_SHORT_HASH $OWNER
+  $SCRIPTDIR/setreleasetitle.sh smv $SMV_SHORT_HASH $OWNER
 fi

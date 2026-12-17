@@ -7,7 +7,7 @@ fi
 cd $GITROOTDIR/fds/Build/Scripts
 
 # Decide compilers
-source set_compilers.sh
+source ./set_compilers.sh
 
 # Set FIREMODELS environment variable if it is not already exists.
 if [ -z "${FIREMODELS}" ]; then
@@ -16,9 +16,8 @@ fi
 
 if [ "$BUILDLIB" == "hypre" ]; then
    # build hypre
-   source $GITROOTDIR/Scripts/HYPRE/build_hypre.sh confmake.sh true
+   source ./HYPRE/build_hypre.sh confmake.sh true
 else
    # build sundials
-   source $GITROOTDIR/Scripts/SUNDIALS/build_sundials.sh confmake.sh true
+   source ./SUNDIALS/build_sundials.sh confmake.sh true
 fi
-

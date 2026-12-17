@@ -2,6 +2,8 @@
 
 GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
 export GITROOTDIR
+NIGHTLYDIR=$GITROOTDIR/bot/Bundlebot/nightly
+SCRIPTDIR=$NIGHTLYDIR/Scripts
 
 source "$(dirname "${BASH_SOURCE[0]}")/../bundle_lock.sh" || exit 1
 
@@ -286,7 +288,7 @@ if [ "$BUNDLETYPE" == "nightly" ]; then
   FDS_TAG=
   SMV_TAG=
   if [ "$USE_CURRENT" == "" ]; then
-    $GITROOT/bot/Bundlebot/nightly/Scripts/getGHfile.sh FDS_INFO.txt
+    $SCRIPTDIR/getGHfile.sh FDS_INFO.txt
   else
     $SCRIPTDIR/make_info.sh  >      FDS_INFO.txt
   fi
@@ -374,11 +376,11 @@ if [ "$ONLY_INSTALLER" == "" ]; then
 #*** a nightly bundle - clone fds and smv repos
 
       echo "*** cloning fds"
-      ./clone_repo.sh -F -N -r $FDS_HASH > $OUTPUTDIR/clone_fds 2>&1
+      $SCRIPTDIR/clone_repo.sh -F -N -r $FDS_HASH > $OUTPUTDIR/clone_fds 2>&1
       echo "*** fds cloned"
 
       echo "*** cloning smv"
-      ./clone_repo.sh -S -N -r $SMV_HASH > $OUTPUTDIR/clone_smv 2>&1
+      $SCRIPTDIR/clone_repo.sh -S -N -r $SMV_HASH > $OUTPUTDIR/clone_smv 2>&1
       echo "*** smv cloned"
     fi
   else
@@ -386,12 +388,12 @@ if [ "$ONLY_INSTALLER" == "" ]; then
 #*** a release bundle - clone all repos except for bot
 
     echo "*** cloning all repos "
-    ./clone_all_repos.sh  $OUTPUTDIR > $OUTPUTDIR/clone_all 2>&1
+    $SCRIPTDIR/clone_all_repos.sh  $OUTPUTDIR > $OUTPUTDIR/clone_all 2>&1
     echo all repos clone complete
   fi
 
-  ./make_smvapps.sh "$BUNDLETYPE"
-  ./make_fdsapps.sh
+  $SCRIPTDIR/make_smvapps.sh "$BUNDLETYPE"
+  $SCRIPTDIR/make_fdsapps.sh
 fi
 
 if [ "$BUNDLETYPE" != "nightly" ]; then
@@ -486,7 +488,7 @@ viruslog=$OUTPUTDIR/fdssmv_virus.log
 
 cd $SCRIPTDIR
 echo "*** building installer"
-./assemble_bundle.sh $FDSREV $SMVREV ${BUNDLE_PREFIX_ARG} ${SCAN_BUNDLE}
+$SCRIPTDIR/assemble_bundle.sh $FDSREV $SMVREV ${BUNDLE_PREFIX_ARG} ${SCAN_BUNDLE}
 assemble_bundle_status=$?
 
 echo "*** virus scan summary"
@@ -513,7 +515,7 @@ if [[ "$UPLOADBUNDLE" == "1" ]]; then
       cd $REPO_ROOT/fds
       FDS_SHORT_HASH=`git rev-parse --short HEAD`
       cd $SCRIPTDIR
-      ./setreleasetitle.sh fds $FDS_SHORT_HASH $GHOWNER
+      $SCRIPTDIR/setreleasetitle.sh fds $FDS_SHORT_HASH $GHOWNER
     fi
   else
     echo ***error: virus detected in bundle, bundle not uploaded
