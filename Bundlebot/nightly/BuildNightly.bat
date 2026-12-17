@@ -36,7 +36,7 @@ exit /b %BUNDLE_BUILD_RESULT%
 if defined FORCE_BUILD goto skip_test_nightly
 if "x%USE_CURRENT%" == "x-C" goto skip_test_nightly
 if "x%IS_RELEASE%" == "x1" goto skip_test_nightly
-call TestNightly.bat
+call DoesNightlyBundleExist.bat
 if errorlevel 1 exit /b 1
 :skip_test_nightly
 

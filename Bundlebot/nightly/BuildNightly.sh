@@ -271,7 +271,7 @@ cd $SCRIPTDIR
 
 # Check for an existing nightly bundle when using the latest firebot revisions.
 if [ "$BUNDLETYPE" == "nightly" ] && [ -z "$USE_CURRENT" ]; then
-  $SCRIPTDIR/TestNightly.sh
+  $SCRIPTDIR/DoesNightlyBundleExist.sh
   if [ $? -eq 1 ]; then
     exit 1
   fi
