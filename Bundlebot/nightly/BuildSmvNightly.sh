@@ -234,7 +234,7 @@ if [ "$UPLOADBUNDLE" != "" ]; then
     gh release delete-asset SMOKEVIEW_TEST $file -R github.com/$GHOWNER/test_bundles -y
   done
 
-  $GITROOT/bot/Bundlebot/nightly/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}.sh                $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
+  $GITROOT/bot/Bundlebot/nightly/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}.sh $GHOWNER
 
   echo "*** upload complete"
 fi

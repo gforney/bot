@@ -5,7 +5,8 @@ NIGHTLY=$3
 scan_bundle=$4
 
 returncode=0
-SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+NIGHTLYDIR=$GITROOTDIR/bot/Bundlebot/nightly
+SCRIPTDIR=$NIGHTLYDIR/Scripts
 
 if [ "$NIGHTLY" == "null" ]; then
   NIGHTLY=
@@ -17,20 +18,15 @@ fi
 # this script assumes that fds and smokeview apps have been copied into APPS_DIR
 # and that fds and smokeview manuals have been copied into GUIDE_DIR
 
-GUIDE_DIR=$SCRIPTDIR/pubs
-APPS_DIR=$SCRIPTDIR/apps
+GUIDE_DIR=$NIGHTLYDIR/pubs
+APPS_DIR=$NIGHTLYDIR/apps
 
 UPLOAD_DIR=$HOME/.bundle/bundles
 
 INSTALLDIR=FDS/FDS6
-errlog=$SCRIPTDIR/output/errlog
+errlog=$NIGHTLYDIR/output/errlog
 
 # determine directory repos reside under
-
-curdir=`pwd`
-cd $SCRIPTDIR/../../..
-REPO_ROOT=`pwd`
-cd $curdir
 
 if [ "`uname`" == "Darwin" ]; then
   platform=osx
@@ -205,23 +201,23 @@ bundledir=$UPLOAD_DIR/$bundlebase
 smvbindir=$bundledir/smvbin
 fdsbindir=$bundledir/bin
 
-webpagesdir=$REPO_ROOT/webpages
-fds_bundle=$REPO_ROOT/bot/Bundlebot/nightly/fds_forbundle
-smv_bundle=$REPO_ROOT/smv/Build/for_bundle
-utilscriptdir=$REPO_ROOT/smv/Utilities/Scripts
-botscriptdir=$REPO_ROOT/bot/Scripts
+webpagesdir=$GITROOTDIR/webpages
+fds_bundle=$GITROOTDIR/bot/Bundlebot/nightly/fds_forbundle
+smv_bundle=$GITROOTDIR/smv/Build/for_bundle
+utilscriptdir=$GITROOTDIR/smv/Utilities/Scripts
+botscriptdir=$GITROOTDIR/bot/Scripts
 
 colorbarsdir=$smv_bundle/colorbars
 texturedir=$smv_bundle/textures
-MAKEINSTALLER=$REPO_ROOT/bot/Bundlebot/nightly/Scripts/make_installer.sh
+MAKEINSTALLER=$SCRIPTDIR/make_installer.sh
 
-fds_cases=$REPO_ROOT/fds/Verification/FDS_Cases.sh
-fds_benchmark_cases=$REPO_ROOT/fds/Verification/FDS_Benchmark_Cases.sh
-smv_cases=$REPO_ROOT/smv/Verification/scripts/SMV_Cases.sh
-copyfdscase=$REPO_ROOT/bot/Bundlebot/nightly/Scripts/copyfdscase.sh
-copycfastcase=$REPO_ROOT/bot/Bundlebot/nightly/Scripts/copycfastcase.sh
-FDSExamplesDirectory=$REPO_ROOT/fds/Verification
-SMVExamplesDirectory=$REPO_ROOT/smv/Verification
+fds_cases=$GITROOTDIR/fds/Verification/FDS_Cases.sh
+fds_benchmark_cases=$GITROOTDIR/fds/Verification/FDS_Benchmark_Cases.sh
+smv_cases=$GITROOTDIR/smv/Verification/scripts/SMV_Cases.sh
+copyfdscase=$SCRIPTDIR/copyfdscase.sh
+copycfastcase=$SCRIPTDIR/copycfastcase.sh
+FDSExamplesDirectory=$GITROOTDIR/fds/Verification
+SMVExamplesDirectory=$GITROOTDIR/smv/Verification
 
 cd $UPLOAD_DIR
 rm -rf $bundlebase
@@ -241,8 +237,6 @@ FILELIST="smokeview pnginfo fds2fed part2iso wind2fds"
 for file in $FILELIST ; do
   CP $APPS_DIR $file $smvbindir
 done
-
-CURDIR=`pwd`
 
 CPDIR $colorbarsdir $smvbindir
 CPDIR $texturedir $smvbindir
@@ -361,12 +355,12 @@ rm -rf $OUTDIR/Immersed_Boundary_Method
 if [ "$scan_bundle" == "1" ]; then
 clam_status=`IS_PROGRAM_INSTALLED clamscan`
 if [ $clam_status -eq 1 ]; then
-  scanlog=$SCRIPTDIR/output/${bundlebase}_log.txt
-  vscanlog=$SCRIPTDIR/output/${bundlebase}.log
-  viruslog=$SCRIPTDIR/output/fdssmv_virus.log
+  scanlog=$NIGHTLYDIR/output/${bundlebase}_log.txt
+  vscanlog=$NIGHTLYDIR/output/${bundlebase}.log
+  viruslog=$NIGHTLYDIR/output/fdssmv_virus.log
  
   if [ "$TEST_VIRUS" != "" ]; then
-    $SCRIPTDIR/Scripts/gen_eicar.sh $bundledir/eicar.com
+    $SCRIPTDIR/gen_eicar.sh $bundledir/eicar.com
   fi
 
   echo "*** scanning $bundlebase for viruses/malware"
@@ -417,3 +411,4 @@ if [ -e $errlog ]; then
 fi
 echo "*** installer located at: $bundlepath"
 exit $returncode
+ 

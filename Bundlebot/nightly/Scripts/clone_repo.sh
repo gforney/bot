@@ -57,11 +57,7 @@ if [ "$abort" != "" ]; then
   exit
 fi
 
-CURDIR=`pwd`
-cd ../../..
-REPOROOT=`pwd`
-
-cd $REPOROOT/bot/Scripts
+cd $GITREPOROOT/bot/Scripts
 if [ "$fdsorsmv" == "fds" ]; then
   ./setup_repos.sh -V
 fi
@@ -69,7 +65,7 @@ if [ "$fdsorsmv" == "smv" ]; then
   ./setup_repos.sh -U
 fi
 
-cd $REPOROOT/$fdsorsmv
+cd $GITREPOROOT/$fdsorsmv
 git checkout $base_branch
 git checkout -b $releaseornightly $repo_revision
 if [ "$repo_tag" != "" ]; then

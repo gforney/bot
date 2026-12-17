@@ -4,7 +4,7 @@ TOLIBDIR=$1
 ABORT=
 CURDIR=`pwd`
 SCRIPTDIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-FDSBUILDDIR=$SCRIPTDIR/../../../fds/Build
+FDSBUILDDIR=$SCRIPTDIR/../../../../fds/Build
 if [ -d $FDSBUILDDIR ]; then
   cd $FDSBUILDDIR
   FDSBUILDDIR=`pwd`

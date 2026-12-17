@@ -1,10 +1,5 @@
 #!/bin/bash
 
-CURDIR=`pwd`
-cd ../../..
-GITROOT=`pwd`
-cd $CURDIR
-
 #-----------------------------------
 #          GETREVISION
 #-----------------------------------
@@ -34,9 +29,9 @@ GETHASH(){
 }
 
 cat << EOF  
-FDS_HASH     `GETHASH     $GITROOT/fds`
-FDS_REVISION `GETREVISION $GITROOT/fds`
-SMV_HASH     `GETHASH     $GITROOT/smv`
-SMV_REVISION `GETREVISION $GITROOT/smv`
+FDS_HASH     `GETHASH     $GITROOTDIR/fds`
+FDS_REVISION `GETREVISION $GITROOTDIR/fds`
+SMV_HASH     `GETHASH     $GITROOTDIR/smv`
+SMV_REVISION `GETREVISION $GITROOTDIR/smv`
 EOF
 

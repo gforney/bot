@@ -113,16 +113,13 @@ errorlog=$CURDIR/output/fdserror.log
 echo > $cleanlog
 echo > $errorlog
 
-cd ../../..
-REPOROOT=`pwd`
-
-cd $REPOROOT/smv
+cd $GITROOTDIR/smv
 smvrepo=`pwd`
 
-cd $REPOROOT/fds
+cd $GITROOTDIR/fds
 fdsrepo=`pwd`
 
-cd $REPOROOT/bot
+cd $GITROOTDIR/bot
 botrepo=`pwd`
 
 cd $fdsrepo/Utilities

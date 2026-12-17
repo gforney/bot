@@ -1,8 +1,9 @@
 #!/bin/bash
 FROM_DIR=$1
 FROM_FILE=$2
-SCRIPTDIR=$3
-OWNER=$4
+OWNER=$3
+
+SCRIPTDIR=$GITROOTDIR/bot/Bundlebot/nightly/Scripts
 
 CURDIR=`pwd`
 
@@ -16,7 +17,6 @@ gh release upload SMOKEVIEW_TEST $FROM_DIR/$FROM_FILE  -R github.com/$OWNER/test
 if [ "`uname`" != "Darwin" ] ; then
   cd $HOME/$SCRIPTDIR/../../../smv
   SMV_SHORT_HASH=`git rev-parse --short HEAD`
-  cd $HOME/$SCRIPTDIR
+  cd $SCRIPTDIR
   ./setreleasetitle.sh smv $SMV_SHORT_HASH $OWNER
 fi
-

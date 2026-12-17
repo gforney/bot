@@ -6,7 +6,8 @@ GITROOT=~/$2
 LABEL=$3
 scan_bundle=$4
 
-SCRIPTDIR="$(cd "$(dirname "$0")" && pwd)"
+NIGHTLYDIR=$GITROOTDIR/bot/Bundlebot/nightly
+SCRIPTDIR=$NIGHTLYDIR/Scripts
 
 smvbin=smvbin
 
@@ -93,15 +94,15 @@ CPDIR ()
 }
 
 
-SMVDIR=$GITROOT/smv/Build/smokeview/${COMPILER}_${platform}
-PART2ISODIR=$GITROOT/smv/Build/part2iso/${COMPILER}_${platform}
-PNGINFODIR=$GITROOT/smv/Build/pnginfo/${COMPILER}_${platform}
-FDS2FEDDIR=$GITROOT/smv/Build/fds2fed/${COMPILER}_${platform}
-WIND2FDSDIR=$GITROOT/smv/Build/wind2fds/${COMPILER}_${platform}
-FORBUNDLE=$GITROOT/smv/Build/for_bundle
-UTILSCRIPTDIR=$GITROOT/smv/Utilities/Scripts
+SMVDIR=$GITROOTDIR/smv/Build/smokeview/${COMPILER}_${platform}
+PART2ISODIR=$GITROOTDIR/smv/Build/part2iso/${COMPILER}_${platform}
+PNGINFODIR=$GITROOTDIR/smv/Build/pnginfo/${COMPILER}_${platform}
+FDS2FEDDIR=$GITROOTDIR/smv/Build/fds2fed/${COMPILER}_${platform}
+WIND2FDSDIR=$GITROOTDIR/smv/Build/wind2fds/${COMPILER}_${platform}
+FORBUNDLE=$GITROOTDIR/smv/Build/for_bundle
+UTILSCRIPTDIR=$GITROOTDIR/smv/Utilities/Scripts
 PLATFORMDIR=$revision\_${LABEL}
-MAKEINSTALLER=$GITROOT/bot/Bundlebot/nightly/Scripts/make_smv_installer.sh
+MAKEINSTALLER=$SCRIPTDIR/make_smv_installer.sh
 UPLOADDIR=$HOME/.bundle/bundles
 
 if [ ! -d $UPLOADDIR ]; then
@@ -150,7 +151,7 @@ if [ "$scan_bundle" == "1" ]; then
   
  
     if [ "$TEST_VIRUS" != "" ]; then
-      $SCRIPTDIR/Scripts/gen_eicar.sh $bundledir/eicar.com
+      $SCRIPTDIR/gen_eicar.sh $bundledir/eicar.com
     fi
 
     echo ""
@@ -224,4 +225,3 @@ if [ -e $errlog ]; then
   fi
   rm $errlog
 fi
- 

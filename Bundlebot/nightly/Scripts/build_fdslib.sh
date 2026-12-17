@@ -4,21 +4,21 @@ if [ "$BUILDLIB" != "hypre" ]; then
   BUILDLIB="sundials"
 fi
 
-cd ../../../fds/Build/Scripts
+cd $GITROOTDIR/fds/Build/Scripts
 
 # Decide compilers
-source ../Scripts/set_compilers.sh
+source set_compilers.sh
 
 # Set FIREMODELS environment variable if it is not already exists.
 if [ -z "${FIREMODELS}" ]; then
-    export FIREMODELS="$(readlink -f "$(pwd)/../../../")"
+    export FIREMODELS=$GITROOTDIR
 fi 
 
 if [ "$BUILDLIB" == "hypre" ]; then
    # build hypre
-   source ../Scripts/HYPRE/build_hypre.sh confmake.sh true
+   source $GITROOTDIR/Scripts/HYPRE/build_hypre.sh confmake.sh true
 else
    # build sundials
-   source ../Scripts/SUNDIALS/build_sundials.sh confmake.sh true
+   source $GITROOTDIR/Scripts/SUNDIALS/build_sundials.sh confmake.sh true
 fi
 

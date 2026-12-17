@@ -1,15 +1,11 @@
 #!/bin/bash
 OUTDIR=$1
-SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 CURDIR=`pwd`
-cd $SCRIPTDIR/../../..
-REPOROOT=`pwd`
-cd $SCRIPTDIR
 
 # ------------------- usage -----------------------------
 
 function usage {
-echo "Clone all repos using hash and tags in config.sh"
+echo "Clone all repos using hash and tags in config.shxxxx"
 echo ""
 echo "Options:"
 echo "-h - display this message"
@@ -23,7 +19,7 @@ TAG_REPO(){
   repohash=$2
   repotag=$3
 
-  cd $REPOROOT/$repo
+  cd $GITROOTDIR/$repo
   git checkout -b release $repohash >& /dev/null
   git tag -a $repotag -m "repo: $repo tag: $repotag"
   git describe --abbrev=7 --dirty --long
@@ -46,9 +42,9 @@ done
 shift $(($OPTIND-1))
 
 
-source $REPOROOT/bot/Bundlebot/release/config.sh
+source $GITROOTDIR/bot/Bundlebot/release/config.sh
 
-cd $REPOROOT/bot/Scripts
+cd $GITROOTDIR/bot/Scripts
 
 echo cloning hypre
 ./setup_repos.sh -K hypre >& $OUTDIR/clone_hypre
