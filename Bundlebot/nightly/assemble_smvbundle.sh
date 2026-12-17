@@ -145,7 +145,6 @@ if [ "$scan_bundle" == "1" ]; then
   if [ $clam_status -eq 1 ]; then
     scanlog=$SCRIPTDIR/output/${PLATFORMDIR}_log.txt
     vscanlog=$SCRIPTDIR/output/${PLATFORMDIR}.log
-    htmllog=$SCRIPTDIR/output/${PLATFORMDIR}_manifest.html
     csvlog=$SCRIPTDIR/output/${PLATFORMDIR}.csv
     bundledir=$HOME/.bundle/bundles/${PLATFORMDIR}
   
@@ -162,15 +161,31 @@ if [ "$scan_bundle" == "1" ]; then
     echo ""
     echo "*** adding sha256 hashes"
     echo "" 
-    $SCRIPTDIR/add_sha256.sh $vscanlog > $csvlog
+    (
+      set -euo pipefail
+      if [ "$(uname)" == "Darwin" ]; then
+        sha256_command=(shasum -a 256)
+      else
+        sha256_command=(sha256sum)
+      fi
+      while IFS= read -r line; do
+        [[ -z "$line" ]] && continue
+        file_path="${line%%[[:space:]]*}"
+        file_path="${file_path%:}"
+        full_file_path="$HOME/.bundle/bundles/$file_path"
+        if [[ ! -f "$full_file_path" ]]; then
+          printf '%s\n' "$line"
+          continue
+        fi
+        status="${line#"$file_path"}"
+        status="${status#"${status%%[![:space:]]*}"}"
+        sha256=$("${sha256_command[@]}" "$full_file_path" | awk '{print $1}')
+        printf '%s,%s,%s\n' "$file_path" "$sha256" "$status"
+      done < "$vscanlog"
+    ) > "$csvlog"
     sed -i.bak '/SCAN SUMMARY/,$d; s|.*SMV[^/]*/||g'     $csvlog
     sort -f -o $csvlog $csvlog
     sed -n '/SCAN SUMMARY/,$p' $vscanlog >> $csvlog
-    $SCRIPTDIR/csv2html.sh                                  $csvlog SMV
-    if [ -e $SCRIPTDIR/output/${PLATFORMDIR}_manifest.html ]; then
-      CP $SCRIPTDIR/output ${PLATFORMDIR}_manifest.html $bundledir/smvbin SmvManifest.html
-      CP $SCRIPTDIR/output ${PLATFORMDIR}_manifest.html $UPLOADDIR ${PLATFORMDIR}_manifest.html
-   fi
     ninfected=`grep 'Infected files' $vscanlog | awk -F: '{print $2}'`
     if [ "$ninfected" == "" ]; then
       ninfected=0

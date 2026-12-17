@@ -241,12 +241,9 @@ call :IS_FILE_INSTALLED clamscan
 if not exist %basedir% error ***error: %basedir% does not exist
 if %ERRORLEVEL% == 1 goto elsescan
   if not exist %basedir% goto elsescan
-  set ADDSHA256=%scriptdir%\add_sha256.bat
-  set CSV2HTML=%scriptdir%\csv2html.bat
   set scanlog=%logdir%\%basename%_log.txt
   set preamble=%logdir%\preamble.csv
   set summary=%logdir%\summary.txt
-  set htmllog=%logdir%\%basename%_manifest.html
   set nscanlog=%logdir%\%basename%_nlog.txt
   echo.
   echo *** scanning bundle

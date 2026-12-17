@@ -84,13 +84,10 @@ set logdir=%nightlydir%\output
 if not exist %bundles%\%zipbase% error ***error: %bundles%\%zipbase% does not exist
 if %ERRORLEVEL% == 1 goto elsescan
   if not exist %bundles%\%zipbase% goto elsescan
-  set ADDSHA256=%nightlydir%\add_sha256.bat
-  set CSV2HTML=%nightlydir%\csv2html.bat
   set scanlog=%logdir%\%zipbase%_log.txt
   set vscanlog=%logdir%\%zipbase%.csv
   set preamble=%logdir%\preamble.csv
   set summary=%logdir%\summary.txt
-  set htmllog=%logdir%\%zipbase%_manifest.html
   set nvscanlog=%logdir%\%zipbase%_nlog.txt
   echo ***scanning bundle
   echo    input: %bundles%\%zipbase%
@@ -98,7 +95,15 @@ if %ERRORLEVEL% == 1 goto elsescan
   clamscan -r %bundles%\%zipbase% > %scanlog% 2>&1
   echo ***adding sha256 hashes
   cd %nightlydir%
-  call %ADDSHA256% %scanlog%         > %vscanlog%
+  powershell.exe -NoLogo -NoProfile -NonInteractive -Command ^
+    "$root = Join-Path $env:USERPROFILE '.bundle\bundles\';" ^
+    "foreach ($line in Get-Content -LiteralPath $env:scanlog) {" ^
+    "  if (-not $line.Trim()) { continue };" ^
+    "  $fields = $line.Trim() -split '\s+', 2; $file = $fields[0].TrimEnd(':'); $status = $fields[1]; $hash = '';" ^
+    "  if ($line -match '^(.+?):\s+(.*)$' -and (Test-Path -LiteralPath $Matches[1] -PathType Leaf)) { $file = $Matches[1]; $status = $Matches[2]; $stream = [IO.File]::OpenRead($file); try { $sha = [Security.Cryptography.SHA256]::Create(); try { $hash = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() } finally { $sha.Dispose() } } finally { $stream.Dispose() } };" ^
+    "  if ($file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { $file = $file.Substring($root.Length) };" ^
+    "  '{0},{1},{2}' -f $file, $hash, $status" ^
+    "}" > "%vscanlog%"
   cd %nightlydir%
   echo ***removing %zipbase% from filepaths
   call "%sed%" -i.bak "s/%zipbase%/SMV6/g"   %vscanlog%
@@ -113,15 +118,6 @@ if %ERRORLEVEL% == 1 goto elsescan
 :: remove adjacent commas ,, and append to original file
   call "%sed%" "s/,,/ /g" %summary%     >> %vscanlog%
 
-  cd %nightlydir%
-  echo ***converting scan log to html
-  call %CSV2HTML% %vscanlog%
-  if NOT exist %htmllog% echo ***error: %htmllog% does not exist
-  if NOT exist %htmllog% goto skiphtml
-  CALL :COPY %htmllog% %logdir%\SmvManifest.html
-  CALL :COPY %htmllog% %bundles%\%zipbase%_manifest.html
-  :skiphtml
-  
   echo complete
   cd %nightlydir%
   "%grep%" Infected %vscanlog% | %gawk% -F":" "{print $2}" > %nvscanlog%

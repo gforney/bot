@@ -232,7 +232,6 @@ if [ "$UPLOADBUNDLE" != "" ]; then
   done
 
   $GITROOT/bot/Bundlebot/nightly/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}.sh                $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
-  $GITROOT/bot/Bundlebot/nightly/upload_smvbundle.sh $uploaddir ${smv_revision}_${PLATFORMLABEL}_manifest.html     $GITROOTBASE/bot/Bundlebot/nightly $GHOWNER
 
   echo "*** upload complete"
 fi

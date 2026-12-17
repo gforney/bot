@@ -58,6 +58,4 @@ call make_smv_bundle %BUNDLE_SMV_TAG% %scan_bundle%
 
 echo uploading %fullfilebase%.exe
 gh release upload SMOKEVIEW_TEST %fullfilebase%.exe  -R github.com/%username%/test_bundles --clobber
-echo uploading %fullfilebase%_manifest.html
-gh release upload SMOKEVIEW_TEST %fullfilebase%_manifest.html  -R github.com/%username%/test_bundles --clobber
 

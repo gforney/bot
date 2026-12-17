@@ -102,9 +102,6 @@ erase %filelist%
 echo uploading %smvrepo_revision%_win.exe to github.com//%UPLOADOWNER%/test_bundles
 gh release upload SMOKEVIEW_TEST %UPLOADDIR%\%smvrepo_revision%_win.exe  -R github.com/%UPLOADOWNER%/test_bundles --clobber
 
-echo uploading %smvrepo_revision%_win_manifest.html to github.com//%UPLOADOWNER%/test_bundles
-gh release upload SMOKEVIEW_TEST %UPLOADDIR%\%smvrepo_revision%_win_manifest.html  -R github.com/%UPLOADOWNER%/test_bundles --clobber
-
 echo *** upload complete
 :skip_upload
 
