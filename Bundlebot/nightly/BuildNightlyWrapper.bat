@@ -1,5 +1,7 @@
 @echo off
 setlocal
+for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
+
 if "%~1"=="-h" (
   call "%~dp0BuildNightly.bat" -h
   exit /b 0

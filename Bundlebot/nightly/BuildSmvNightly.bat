@@ -1,5 +1,7 @@
 @echo off
 setlocal
+for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
+
 set "grep=%~dp0..\..\Scripts\grep.bat"
 if "%~1"=="-h" (
   call :usage

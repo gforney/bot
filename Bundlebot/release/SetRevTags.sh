@@ -1,5 +1,8 @@
 #!/bin/bash
 
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 if [[ "${1:-}" == -h ]]; then
   cat <<'EOF'
 Usage: ./SetRevTags.sh [reset | -h]

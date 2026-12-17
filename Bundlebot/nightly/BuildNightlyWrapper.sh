@@ -1,5 +1,8 @@
 #!/bin/bash
 
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 source "$(dirname "${BASH_SOURCE[0]}")/../bundle_lock.sh" || exit 1
 force=
 while getopts 'BcCfhkIm:no:r:RTuU' option; do
