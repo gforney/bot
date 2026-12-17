@@ -269,7 +269,7 @@ if [ "${BUNDLE_MPITYPE}" == "INTELMPI" ]; then
       CDIR=`pwd`
       cd $PROVDIR
       PROVDIR=`pwd`
-      cd $PDIR
+      cd $CDIR
       echo "*** copying mpi providence files"
       FILELIST="libefa-fi.so libmlx-fi.so libpsm3-fi.so libpsmx2-fi.so librxm-fi.so libshm-fi.so libtcp-fi.so libverbs-1.12-fi.so libverbs-1.1-fi.so"
       for file in $FILELIST ; do

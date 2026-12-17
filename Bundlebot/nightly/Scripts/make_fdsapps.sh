@@ -27,7 +27,7 @@ CHECK_BUILDFDSUTIL()
     echo "***error: The program ${prog}_$builddir failed to build"   >> $errorlog 2>&1
   else
     echo "*** ${prog}_$builddir built"
-    cp $fdsrepo/Utilities/$prog/$builddir/${prog}_$builddir  $CURDIR/apps/$prog
+    cp $fdsrepo/Utilities/$prog/$builddir/${prog}_$builddir  $NIGHTLYDIR/apps/$prog
   fi
 }
 
@@ -40,7 +40,7 @@ CHECK_BUILDTESTMPI()
     echo "***error: The program test_mpi failed to build"  >> $errorlog 2>&1
   else
     echo "*** test_mpi built"
-    cp $fdsrepo/Utilities/test_mpi/${mpitype}_${BUNDLE_FDSCOMPILER}_$platform/test_mpi  $CURDIR/apps/test_mpi
+    cp $fdsrepo/Utilities/test_mpi/${mpitype}_${BUNDLE_FDSCOMPILER}_$platform/test_mpi  $NIGHTLYDIR/apps/test_mpi
   fi
 }
 # -------------------------------------------------------------
@@ -67,7 +67,7 @@ CHECK_BUILDFDS()
     echo "***error: The program fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform} failed to build"  >> $errorlog 2>&1
   else
     echo "*** fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform} built"
-    cp $fdsrepo/Build/${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}/fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform} $CURDIR/apps/fds
+    cp $fdsrepo/Build/${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}/fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform} $NIGHTLYDIR/apps/fds
   fi
 }
 
@@ -80,7 +80,7 @@ CHECK_BUILDFDSOPENMP()
     echo "***error: The program fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}_openmp failed to build"   >> $errorlog 2>&1
   else
     echo "*** fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}_openmp built"
-    cp  $fdsrepo/Build/${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}_openmp/fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}_openmp $CURDIR/apps/fds_openmp
+    cp  $fdsrepo/Build/${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}_openmp/fds_${mpitype}_${BUNDLE_FDSCOMPILER}_${platform}_openmp $NIGHTLYDIR/apps/fds_openmp
   fi
 }
 
@@ -90,7 +90,7 @@ BUILDFDSLIB()
 {
   FDSLIB=$1
   cdir=`pwd`
-  source $SCRIPTDIR/build_fdslib.sh" $FDSLIB >> $outputdir/compile_$FDSLIB.log 2>&1
+  source $SCRIPTDIR/build_fdslib.sh $FDSLIB >> $outputdir/compile_$FDSLIB.log 2>&1
   cd $cdir
 }
 
@@ -110,9 +110,9 @@ fi
 
 CURDIR=`pwd`
 
-outputdir=$CURDIR/output
-cleanlog=$CURDIR/output/fdsclean.log
-errorlog=$CURDIR/output/fdserror.log
+outputdir=$NIGHTLYDIR/output
+cleanlog=$NIGHTLYDIR/output/fdsclean.log
+errorlog=$NIGHTLYDIR/output/fdserror.log
 
 echo > $cleanlog
 echo > $errorlog

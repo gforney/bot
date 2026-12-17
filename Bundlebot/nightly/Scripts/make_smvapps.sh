@@ -30,7 +30,7 @@ CHECK_BUILD()
     echo "***error: The program ${prog}_${platform} failed to build"   >> $errorlog 2>&1
   else
     echo "*** ${prog} built"
-    cp $smvrepo/Build/$prog/${BUNDLE_SMVCOMPILER}_$platform/${prog}_$platform $CURDIR/apps/$prog
+    cp $smvrepo/Build/$prog/${BUNDLE_SMVCOMPILER}_$platform/${prog}_$platform $NIGHTLYDIR/apps/$prog
   fi
 }
 
@@ -43,11 +43,12 @@ if [ "`uname`" == "Darwin" ] ; then
   export FDS_BUILD_TARGET=osx
 fi
 
-CURDIR=`pwd`
+NIGHTLYDIR=$GITROOTDIR/bot/Bundlebot/nightly
+CURDIR=$(pwd)
 
-outputdir=$CURDIR/output
-cleanlog=$CURDIR/output/smvclean.log
-errorlog=$CURDIR/output/smverror.log
+outputdir=$NIGHTLYDIR/output
+cleanlog=$NIGHTLYDIR/output/smvclean.log
+errorlog=$NIGHTLYDIR/output/smverror.log
 
 echo > $cleanlog
 echo > $errorlog

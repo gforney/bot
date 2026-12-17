@@ -101,14 +101,7 @@ IS_PROGRAM_INSTALLED()
 #-------------------- start of script ---------------------------------
 
 TIME_beg=`GET_TIME`
-CURDIR=`pwd`
-commands=$0
-
-#*** define some directory locations
-
-SCRIPTDIR=$(dirname "${commands}")
-cd "$SCRIPTDIR" || exit 1
-SCRIPTDIR=`pwd`
+cd $NIGHTLYDIR
 
 BUNDLEDIR=$HOME/.bundle/bundles
 
@@ -263,17 +256,17 @@ SMVREVISION=`git describe --dirty --long`
 
 #*** define output directory
 
-mkdir -p "$SCRIPTDIR/output" || exit 1
-cd "$SCRIPTDIR/output" || exit 1
+mkdir -p "$NIGHTLYDIR/output" || exit 1
+cd "$NIGHTLYDIR/output" || exit 1
 OUTPUTDIR=`pwd`
 git clean -dxf
 
-cd $SCRIPTDIR
+cd $NIGHTLYDIR
 
 
 # Check for an existing nightly bundle when using the latest firebot revisions.
 if [ "$BUNDLETYPE" == "nightly" ] && [ -z "$USE_CURRENT" ]; then
-  $SCRIPTDIR/DoesNightlyBundleExist.sh
+  $NIGHTLYDIR/DoesNightlyBundleExist.sh
   if [ $? -eq 1 ]; then
     exit 1
   fi
@@ -355,7 +348,7 @@ if [ "$ONLY_INSTALLER" == "" ]; then
 
 #*** clone 3rd party repos
 
-  cd $CURDIR/../../Scripts
+  cd $GITROOTDIR/bot/Scripts
   if [ "$USE_CURRENT" == "" ]; then
     echo "*** cloning hypre"
     ./setup_repos.sh -K hypre > $OUTPUTDIR/clone_hypre 2>&1
@@ -366,7 +359,7 @@ if [ "$ONLY_INSTALLER" == "" ]; then
     echo "*** sundials cloned"
   fi
 
-  cd $CURDIR
+  cd $NIGHTLYDIR
   if [ "$BUNDLETYPE" == "nightly" ]; then
     if [ "$USE_CURRENT" == "" ]; then
 
@@ -403,7 +396,7 @@ echo $SMV_HASH     > $GITROOTDIR/bot/Bundlebot/nightly/apps/SMV_HASH
 echo $FDS_REVISION > $GITROOTDIR/bot/Bundlebot/nightly/apps/FDS_REVISION
 echo $SMV_REVISION > $GITROOTDIR/bot/Bundlebot/nightly/apps/SMV_REVISION
 
-cd $CURDIR
+cd $NIGHTLYDIR
 
 #*** define github parameters
 
@@ -442,9 +435,9 @@ if [ "$BUNDLETYPE" == "nightly" ]; then
 fi
 
 return_code=0
-error_log=$SCRIPTDIR/output/error_nightly.log
-./Scripts/copy_pubs.sh fds $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
-./Scripts/copy_pubs.sh smv $releasetype $SCRIPTDIR/pubs $GHOWNER $error_log || return_code=1
+error_log=$NIGHTLYDIR/output/error_nightly.log
+$SCRIPTDIR/copy_pubs.sh fds $releasetype $NIGHTLYDIR/pubs $GHOWNER $error_log || return_code=1
+$SCRIPTDIR/copy_pubs.sh smv $releasetype $NIGHTLYDIR/pubs $GHOWNER $error_log || return_code=1
 
 if [ "$return_code" == "1" ]; then
   cat $error_log
@@ -457,8 +450,8 @@ fi
 
 FDSREV=$FDS_REVISION
 if [ "$FDS_REVISION" == "" ]; then
-  if [ -e $SCRIPTDIR/apps/FDS_REVISION ]; then
-    FDSREV=`cat $SCRIPTDIR/apps/FDS_REVISION`
+  if [ -e $NIGHTLYDIR/apps/FDS_REVISION ]; then
+    FDSREV=`cat $NIGHTLYDIR/apps/FDS_REVISION`
   else
     FDSREV=fdstest
   fi
@@ -466,21 +459,21 @@ fi
 
 SMVREV=$SMV_REVISION
 if [ "$SMV_REVISION" == "" ]; then
-  if [ -e $SCRIPTDIR/apps/SMV_REVISION ]; then
-    SMVREV=`cat $SCRIPTDIR/apps/SMV_REVISION`
+  if [ -e $NIGHTLYDIR/apps/SMV_REVISION ]; then
+    SMVREV=`cat $NIGHTLYDIR/apps/SMV_REVISION`
   else
     SMVREV=smvtest
   fi
 fi
 
-cd $SCRIPTDIR
+cd $NIGHTLYDIR
 installer_base=${FDSREV}_${SMVREV}
 installer_base_platform=${installer_base}_${BUNDLE_PREFIX}$UNDERSCORE${PLATFORM}
 viruslog=$OUTPUTDIR/fdssmv_virus.log
 
 #*** build apps, assemble bundle components, build bundle
 
-cd $SCRIPTDIR
+cd $NIGHTLYDIR
 echo "*** building installer"
 $SCRIPTDIR/assemble_bundle.sh $FDSREV $SMVREV ${BUNDLE_PREFIX_ARG} ${SCAN_BUNDLE}
 assemble_bundle_status=$?
@@ -508,7 +501,7 @@ if [[ "$UPLOADBUNDLE" == "1" ]]; then
     if [ "${PLATFORM}" == "lnx" ]; then
       cd $GITROOTDIR/fds
       FDS_SHORT_HASH=`git rev-parse --short HEAD`
-      cd $SCRIPTDIR
+      cd $NIGHTLYDIR
       $SCRIPTDIR/setreleasetitle.sh fds $FDS_SHORT_HASH $GHOWNER
     fi
   else

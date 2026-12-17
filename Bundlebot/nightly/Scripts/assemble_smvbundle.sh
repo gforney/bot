@@ -191,10 +191,10 @@ if [ "$scan_bundle" == "1" ]; then
       ninfected=0
     fi
     if [[ $ninfected -eq 0 ]]; then
-      echo "*** no viruses were found in $UPLOAD_DIR/$PLATFORMDIR"
+      echo "*** no viruses were found in $UPLOADDIR/$PLATFORMDIR"
     else
       returncode=1
-      echo "***error: $ninfected files found with a virus and/or malware in $UPLOAD_DIR/$PLATFORMDIR"
+      echo "***error: $ninfected files found with a virus and/or malware in $UPLOADDIR/$PLATFORMDIR"
     fi
   else
     echo "***warning: clamscan not found"

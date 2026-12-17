@@ -7,10 +7,10 @@ if [ "$release" != "release" ]; then
   branch_name=nightly
 fi
 
-cd GITROOTDIR/bot/Scripts
+cd $GITROOTDIR/bot/Scripts
 ./setup_repos.sh -U
 
-cd GITROOTDIR/smv
+cd $GITROOTDIR/smv
 
 git checkout -b $branch_name $smv_hash
 
