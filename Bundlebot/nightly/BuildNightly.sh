@@ -112,9 +112,6 @@ SCRIPTDIR=`pwd`
 
 BUNDLEDIR=$HOME/.bundle/bundles
 
-cd ../../..
-GITROOT=`pwd`
-
 MAILTO=${BUNDLE_EMAIL:-${BUNDLE_MAILTO:-}}
 UPLOADBUNDLE=
 
@@ -242,12 +239,12 @@ fi
 
 #***get branch names
 
-cd $GITROOT/bot
+cd $GITROOTDIR/bot
 BOTBRANCH=`git branch --show-current`
 BOTREVISION=`git describe --dirty --long`
 
-if [ -d $GITROOT/fds ]; then
-  cd $GITROOT/fds
+if [ -d $GITROOTDIR/fds ]; then
+  cd $GITROOTDIR/fds
 else
   echo ***error: fds repo does not exist
   exit
@@ -255,8 +252,8 @@ fi
 FDSBRANCH=`git branch --show-current`
 FDSREVISION=`git describe --dirty --long`
 
-if [ -d $GITROOT/smv ]; then
-  cd $GITROOT/smv
+if [ -d $GITROOTDIR/smv ]; then
+  cd $GITROOTDIR/smv
 else
   echo ***error: smv repo does not exist
   exit
@@ -346,9 +343,9 @@ fi
 
 #*** update webpages repos
 
-if [[ -d $GITROOT/webpages ]] && [[ "$ONLY_INSTALLER" == "" ]]; then
+if [[ -d $GITROOTDIR/webpages ]] && [[ "$ONLY_INSTALLER" == "" ]]; then
   echo "*** updating webpages repo"
-  cd $GITROOT/webpages
+  cd $GITROOTDIR/webpages
   git fetch origin              > $OUTPUTDIR/update_webpages 2>&1
   git merge origin/nist-pages  >> $OUTPUTDIR/update_webpages 2>&1
 fi
@@ -401,10 +398,10 @@ if [ "$BUNDLETYPE" != "nightly" ]; then
   SMV_TAG="$BUNDLE_SMV_TAG"
 fi
 
-echo $FDS_HASH     > $GITROOT/bot/Bundlebot/nightly/apps/FDS_HASH
-echo $SMV_HASH     > $GITROOT/bot/Bundlebot/nightly/apps/SMV_HASH
-echo $FDS_REVISION > $GITROOT/bot/Bundlebot/nightly/apps/FDS_REVISION
-echo $SMV_REVISION > $GITROOT/bot/Bundlebot/nightly/apps/SMV_REVISION
+echo $FDS_HASH     > $GITROOTDIR/bot/Bundlebot/nightly/apps/FDS_HASH
+echo $SMV_HASH     > $GITROOTDIR/bot/Bundlebot/nightly/apps/SMV_HASH
+echo $FDS_REVISION > $GITROOTDIR/bot/Bundlebot/nightly/apps/FDS_REVISION
+echo $SMV_REVISION > $GITROOTDIR/bot/Bundlebot/nightly/apps/SMV_REVISION
 
 cd $CURDIR
 
@@ -476,9 +473,6 @@ if [ "$SMV_REVISION" == "" ]; then
   fi
 fi
 
-cd ../../..
-REPO_ROOT=`pwd`
-
 cd $SCRIPTDIR
 installer_base=${FDSREV}_${SMVREV}
 installer_base_platform=${installer_base}_${BUNDLE_PREFIX}$UNDERSCORE${PLATFORM}
@@ -512,7 +506,7 @@ if [[ "$UPLOADBUNDLE" == "1" ]]; then
     echo gh release upload FDS_TEST $BUNDLEDIR/${installer_base_platform}.sh -R github.com/$GHUPLOADOWNER/test_bundles  --clobber
          gh release upload FDS_TEST $BUNDLEDIR/${installer_base_platform}.sh -R github.com/$GHUPLOADOWNER/test_bundles  --clobber
     if [ "${PLATFORM}" == "lnx" ]; then
-      cd $REPO_ROOT/fds
+      cd $GITROOTDIR/fds
       FDS_SHORT_HASH=`git rev-parse --short HEAD`
       cd $SCRIPTDIR
       $SCRIPTDIR/setreleasetitle.sh fds $FDS_SHORT_HASH $GHOWNER
@@ -530,7 +524,7 @@ if [ -e ${BUNDLEBASE}.sh ]; then
   rm -f  $LATESTBUNDLE
   ln -s ${BUNDLEBASE}.sh $LATESTBUNDLE
 fi
-cp $REPO_ROOT/bot/Bundlebot/nightly/autoinstall.txt $BUNDLEDIR/.
+cp $GITROOTDIR/bot/Bundlebot/nightly/autoinstall.txt $BUNDLEDIR/.
 #don't remove bundle directory
 if [ "$INSTALL" != "" ]; then
   cd $BUNDLEDIR

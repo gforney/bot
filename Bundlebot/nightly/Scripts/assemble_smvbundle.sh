@@ -2,9 +2,8 @@
 FDSEDITION=FDS6
 
 revision=$1
-GITROOT=~/$2
-LABEL=$3
-scan_bundle=$4
+LABEL=$2
+scan_bundle=$3
 
 NIGHTLYDIR=$GITROOTDIR/bot/Bundlebot/nightly
 SCRIPTDIR=$NIGHTLYDIR/Scripts

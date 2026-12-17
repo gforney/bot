@@ -115,20 +115,18 @@ fi
 
 bundle_lock_acquire BuildSmvNightly.pid || exit 1
 
-cd ../../..
-GITROOT=`pwd`
-GITROOTBASE=`basename $GITROOT`
+GITROOTBASE=`basename $GITROOTDIR`
 
 if [ "$BUNDLETYPE" == "nightly" ]; then
-  mkdir -p $GITROOT/bot/Bundlebot/nightly/output
-  cd $GITROOT/bot/Bundlebot/nightly/output
+  mkdir -p $GITROOTDIR/bot/Bundlebot/nightly/output
+  cd $GITROOTDIR/bot/Bundlebot/nightly/output
   outputdir=`pwd`
   if [ "$GHOWNER" == "" ]; then
     GHOWNER=firemodels
   fi
 else
-  mkdir -p $GITROOT/bot/Bundlebot/release/output
-  cd $GITROOT/bot/Bundlebot/release/output
+  mkdir -p $GITROOTDIR/bot/Bundlebot/release/output
+  cd $GITROOTDIR/bot/Bundlebot/release/output
   outputdir=`pwd`
   GHOWNER=`whoami`
 fi
@@ -147,8 +145,8 @@ if [ "`uname`" == "Darwin" ] ; then
   fi
 fi
 
-if [ -d $GITROOT/smv ]; then
-  cd $GITROOT/smv
+if [ -d $GITROOTDIR/smv ]; then
+  cd $GITROOTDIR/smv
   echo "*** updating smv repo"
   git remote update           > /dev/null 2>&1 
   git merge firemodels/master > /dev/null 2>&1
@@ -183,16 +181,16 @@ fi
 cd $SCRIPTDIR
 echo "*** cloning smv repo"
 ./clone_smvrepo.sh $smv_hash $BUNDLETYPE >& $outputdir/stage2_clone
-cd $GITROOT/smv
+cd $GITROOTDIR/smv
 git tag -a $BUNDLE_SMV_TAG -m "tag for smokeview release" >> $outputdir/stage2_clone 2>&1
 
 #*** get branch names
 
-cd $GITROOT/bot
+cd $GITROOTDIR/bot
 BOTBRANCH=`git branch --show-current`
 BOTREVISION=`git describe`
 
-cd $GITROOT/smv
+cd $GITROOTDIR/smv
 SMVBRANCH=`git branch --show-current`
 SMVREVISION=`git describe`
 
@@ -204,7 +202,7 @@ echo "              smv revision: $SMVREVISION/$SMVBRANCH"
 echo "------------------------------------------------------------"
 echo ""
 
-cd $GITROOT/smv
+cd $GITROOTDIR/smv
 if [ "$BUNDLETYPE" == "nightly" ]; then
   smv_revision=`git describe --abbrev=7 --dirty --long`
 else
@@ -219,7 +217,7 @@ cd $SCRIPTDIR
 #*** make bundle
 
 echo "*** bundling smokeview"
-./assemble_smvbundle.sh $smv_revision $GITROOTBASE $PLATFORMLABEL $SCAN_BUNDLE
+./assemble_smvbundle.sh $smv_revision $PLATFORMLABEL $SCAN_BUNDLE
 
 uploaddir=$HOME/.bundle/bundles
 if [ ! -e $uploaddir/${smv_revision}_${PLATFORMLABEL}.sh ]; then
@@ -244,3 +242,4 @@ TIME_end=`GET_TIME`
 GET_DURATION $TIME_beg $TIME_end TIME
 echo Time: $TIME_DIFF
 echo Time: $TIME_DIFF > $outputdir/time.log
+ 
