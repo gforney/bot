@@ -40,7 +40,7 @@ cd %CURDIR%
 
 
 :: clone smv repo
-call clone_smv_repo  %BUNDLE_SMV_HASH% release %BUNDLE_SMV_TAG%
+call "%~dp0Scripts\clone_smv_repo.bat" %BUNDLE_SMV_HASH% release %BUNDLE_SMV_TAG%
 
 :: build apps
 set progs=LIBS pnginfo part2iso fds2fed wind2fds smokeview
