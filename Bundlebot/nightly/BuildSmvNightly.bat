@@ -1,17 +1,19 @@
 @echo off
 setlocal
 for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
-set "NIGHTLYSCRIPTDIR=%~dp0Scripts"
+set "NIGHTLYSCRIPTDIR=%GITROOTDIR%\bot\Bundlebot\nightly\Scripts"
 
-set "grep=%~dp0..\..\Scripts\grep.bat"
+set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
 if "%~1"=="-h" (
   call :usage
   exit /b 0
 )
-call "%~dp0..\bundle_lock.bat" acquire || exit /b 1
+call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" acquire || exit /b 1
+pushd %GITROOTDIR%\bot\Bundlebot\nightly
 call :run_bundle %*
 set "BUNDLE_BUILD_RESULT=%ERRORLEVEL%"
-if defined BUNDLE_LOCK_OWNED call "%~dp0..\bundle_lock.bat" release
+popd
+if defined BUNDLE_LOCK_OWNED call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" release
 exit /b %BUNDLE_BUILD_RESULT%
 
 :run_bundle
@@ -38,7 +40,8 @@ if not exist %userprofile%\.bundle mkdir %userprofile%\.bundle
 
 :: define directories and programs used by script
 
-set OUTDIR=%GITROOTDIR%\out
+set CURDIR=%CD%
+set OUTDIR=%GITROOTDIR%\bot\Bundlebot\nightly\output
 set GAWK=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
 
 if x%USE_CURRENT% == x0 goto else_use_current
@@ -76,8 +79,7 @@ echo *** bundling smokeview
 Title Building Smokeview bundle
 
 set scan_smv_bundle=1
-cd %GITROOTDIR%\bot\BUndlebot\release
-call make_smv_bundle %BUNDLE_SMV_TAG% %scan_smv_bundle%
+call %GITROOTDIR%\bot\Bundlebot\release\Scripts\make_smv_bundle.bat %BUNDLE_SMV_TAG% %scan_smv_bundle%
 
 cd %CURDIR%
 

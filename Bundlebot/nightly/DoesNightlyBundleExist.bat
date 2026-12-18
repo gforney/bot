@@ -2,12 +2,13 @@
 setlocal
 for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
 
+set "NIGHTLYDIR=%GITROOTDIR%\bot\Bundlebot\nightly"
 set "SUFFIX=nightly_win"
-set "INFO=FDS_INFO.txt"
-set "TOC=FDS_TOC.txt"
+set "INFO=%NIGHTLYDIR%\FDS_INFO.txt"
+set "TOC=%NIGHTLYDIR%\FDS_TOC.txt"
 
 del /q "%INFO%" "%TOC%" 2>nul
-gh release download FDS_TEST -p "%INFO%" -D . -R github.com/firemodels/test_bundles
+gh release download FDS_TEST -p FDS_INFO.txt -D "%NIGHTLYDIR%" -R github.com/firemodels/test_bundles
 if errorlevel 1 exit /b 1
 
 set "FDS_REVISION="

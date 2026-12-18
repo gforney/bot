@@ -1,5 +1,5 @@
 @echo off
-set "head=%GITROOTDIR%\Scripts\head.bat"
+set "head=%GITROOTDIR%\bot\Scripts\head.bat"
 set OUTDIR=%GITROOTDIR%\bot\Bundlebot\nightly\output
 set TODIR=%1
 

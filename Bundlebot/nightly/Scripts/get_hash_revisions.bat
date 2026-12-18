@@ -2,7 +2,7 @@
 setlocal
 set grep=%GITROOTDIR%\bot\Scripts\grep.bat
 set gawk=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
-set NIGHTLYDIR=%GITROOTDIR%\bot\Bundlebot\nightly
+set OUTDIR=%GITROOTDIR%\bot\Bundlebot\nightly\output
 
 set error=0
 set USE_C=0
@@ -12,20 +12,20 @@ call :getopts %*
 
 if %USE_C% == 1 goto skip1
 call :getfile FDS_INFO.txt
-"%grep%" FDS_HASH     output\FDS_INFO.txt | %gawk% "{print $2}" > output\FDS_HASH
-"%grep%" SMV_HASH     output\FDS_INFO.txt | %gawk% "{print $2}" > output\SMV_HASH
-"%grep%" FDS_REVISION output\FDS_INFO.txt | %gawk% "{print $2}" > output\FDS_REVISION
-"%grep%" SMV_REVISION output\FDS_INFO.txt | %gawk% "{print $2}" > output\SMV_REVISION
+"%grep%" FDS_HASH     %OUTDIR%\FDS_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\FDS_HASH
+"%grep%" SMV_HASH     %OUTDIR%\FDS_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\SMV_HASH
+"%grep%" FDS_REVISION %OUTDIR%\FDS_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\FDS_REVISION
+"%grep%" SMV_REVISION %OUTDIR%\FDS_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\SMV_REVISION
 goto eof
 
 :skip1
 cd %GITROOTDIR%\fds
-git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %NIGHTLYDIR%\output\FDS_REVISION
-git rev-parse --short=7 HEAD                                                         > %NIGHTLYDIR%\output\FDS_HASH || exit /b 1
+git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %OUTDIR%\FDS_REVISION
+git rev-parse --short=7 HEAD                                                         > %OUTDIR%\FDS_HASH || exit /b 1
 
 cd %GITROOTDIR%\smv
-git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %NIGHTLYDIR%\output\SMV_REVISION
-git rev-parse --short=7 HEAD                                                         > %NIGHTLYDIR%\output\SMV_HASH || exit /b 1
+git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %OUTDIR%\SMV_REVISION
+git rev-parse --short=7 HEAD                                                         > %OUTDIR%\SMV_HASH || exit /b 1
 goto eof
 
 
@@ -33,11 +33,11 @@ goto eof
 :getfile
 ::-----------------------------------------------------------------------
 set file=%1
-if exist output\%file% erase output\%file%
+if exist %OUTDIR%\%file% erase %OUTDIR%\%file%
 
 echo downloading %file%
-gh release download FDS_TEST -p %file% -R github.com/firemodels/test_bundles -D output
-if NOT exist output\%file% echo failed
+gh release download FDS_TEST -p %file% -R github.com/firemodels/test_bundles -D %OUTDIR%
+if NOT exist %OUTDIR%\%file% echo failed
 exit /b
 
 ::-----------------------------------------------------------------------

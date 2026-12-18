@@ -1,9 +1,9 @@
 @echo off
 setlocal
 for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
-set "NIGHTLYSCRIPTDIR=%~dp0Scripts"
+set "NIGHTLYSCRIPTDIR=%GITROOTDIR%\bot\Bundlebot\nightly\Scripts"
 
-set "grep=%~dp0..\..\Scripts\grep.bat"
+set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
 if "%~1"=="-h" (
   call :usage
   exit /b 0
@@ -24,10 +24,12 @@ set SKIP_VIRUS_SCAN=
 call :GETOPTS %*
 if defined STOPSCRIPT exit /b 1
 
-call "%~dp0..\bundle_lock.bat" acquire %FORCE_LOCK% || exit /b 1
+call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" acquire %FORCE_LOCK% || exit /b 1
+pushd %GITROOTDIR%\bot\Bundlebot\nightly
 call :run_bundle
 set "BUNDLE_BUILD_RESULT=%ERRORLEVEL%"
-if defined BUNDLE_LOCK_OWNED call "%~dp0..\bundle_lock.bat" release
+popd
+if defined BUNDLE_LOCK_OWNED call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" release
 exit /b %BUNDLE_BUILD_RESULT%
 
 :run_bundle

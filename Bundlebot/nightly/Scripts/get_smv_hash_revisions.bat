@@ -1,4 +1,5 @@
 @echo off
+setlocal
 set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
 set gawk=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
 set OUTDIR=%GITROOTDIR%\bot\Bundlebot\nightly\output
@@ -8,13 +9,13 @@ set SREVISION=%2
 
 
 if "x%SHASH%" == "x" goto else1
-echo %SHASH%     > output\SMV_HASH
-echo %SREVISION% > output\SMV_REVISION
+echo %SHASH%     > %OUTDIR%\SMV_HASH
+echo %SREVISION% > %OUTDIR%\SMV_REVISION
 goto eof
 :else1
 call :getfile SMV_INFO.txt
-"%grep%" SMV_HASH     output\SMV_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\SMV_HASH
-"%grep%" SMV_REVISION output\SMV_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\SMV_REVISION
+"%grep%" SMV_HASH     %OUTDIR%\SMV_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\SMV_HASH
+"%grep%" SMV_REVISION %OUTDIR%\SMV_INFO.txt | %gawk% "{print $2}" > %OUTDIR%\SMV_REVISION
 goto eof
 
 ::-----------------------------------------------------------------------
@@ -24,7 +25,7 @@ set file=%1
 if exist %OUTDIR%\%file% erase %OUTDIR%\%file%
 
 echo downloading %file%
-gh release download SMOKEVIEW_TEST -p %file% -R github.com/firemodels/test_bundles -D output --clobber
+gh release download SMOKEVIEW_TEST -p %file% -R github.com/firemodels/test_bundles -D %OUTDIR% --clobber
 if NOT exist %OUTDIR%\%file% echo failed
 exit /b
 

@@ -7,23 +7,30 @@ set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
 ::-----------------------------------------------------------------------
 
 call :getopts %*
+if defined stopscript exit /b %ERRORLEVEL%
 
+cd /d %GITROOTDIR%\bot\Bundlebot\nightly
+set gawk=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
 set INFO=FDS_INFO.txt
 if exist %INFO% erase %INFO%
 if exist FDS_REVISION.txt erase FDS_REVISION.txt
 if exist SMV_REVISION.txt erase SMV_REVISION.txt
 
 gh release download FDS_TEST -p %INFO% -D .  -R github.com/firemodels/test_bundles
-"%grep%" FDS_REVISION %INFO% | gawk "{print $2}" > FDS_REVISION.txt
+"%grep%" FDS_REVISION %INFO% | %gawk% "{print $2}" > FDS_REVISION.txt
 set /p FDS_REVISION=<FDS_REVISION.txt
-"%grep%" SMV_REVISION %INFO% | gawk "{print $2}" > SMV_REVISION.txt
+"%grep%" SMV_REVISION %INFO% | %gawk% "{print $2}" > SMV_REVISION.txt
 set /p SMV_REVISION=<SMV_REVISION.txt
-set VIRUSLOG=output\%FDS_REVISION%_%SMV_REVISION%_nightly_win_vscan.log
+set VIRUSLOG=output\%FDS_REVISION%_%SMV_REVISION%_nightly_win_log.txt
 
 set SCANSUMMARY=scansummary.log
 if exist %SCANSUMMARY% erase %SCANSUMMARY%
 
-call :SCANVIRUSLOG %VIRUSLOG%
+if not exist %VIRUSLOG% (
+  echo ***error: scan log %VIRUSLOG% does not exist 1>&2
+  exit /b 1
+)
+call :SCANVIRUSLOG %VIRUSLOG% || exit /b 1
 
 ::copy virus logs 
 
@@ -48,8 +55,10 @@ goto eof
 :SCANVIRUSLOG
 ::-----------------------------------------------------------------------
   set SCANLOGFILE=%1
-  "%grep%" "Infected files" %SCANLOGFILE% | gawk -F: "{print $2}" > ninfected.txt
+  "%grep%" "Infected files" %SCANLOGFILE% | %gawk% -F: "{print $2}" > ninfected.txt
+  set ninfected=
   set /p ninfected=<ninfected.txt
+  if not defined ninfected exit /b 1
   if %ninfected% NEQ 0 echo "***error: %ninfected% infected files found in %SCANLOGFILE%" >> %SCANSUMMARY%
   call "%grep%" -v OK$ %SCANLOGFILE%                                                               >> %SCANSUMMARY%
   exit /b 0

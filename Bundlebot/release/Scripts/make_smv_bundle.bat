@@ -1,25 +1,23 @@
 @echo off
 setlocal
-set "grep=%~dp0..\..\Scripts\grep.bat"
-set "sed=%~dp0..\..\Scripts\sed.bat"
+set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
+set "sed=%GITROOTDIR%\bot\Scripts\sed.bat"
+set NIGHTLYDIR=%GITROOTDIR%\bot\Bundlebot\nightly
+set OUTDIR=%NIGHTLYDIR%\output
+
 :: release info
 set versionbase=%1
 set scan_bundle=%2
 set zipbase=%versionbase%_win
 set SMVEDITION=SMV6
 
-set scriptdir=%~dp0
-cd %scriptdir%
-cd ..\..\..
-set reporoot=%CD%
-
 :: Windows batch file to build a smokeview bundle
 
 set CURDIR=%CD%
 
-set forbundle=%reporoot%\smv\Build\for_bundle
+set forbundle=%GITROOTDIR%\smv\Build\for_bundle
 set repoexes=%userprofile%\.bundle\BUNDLE\WINDOWS\repoexes
-set gawk=%reporoot%\bot\scripts\bin\gawk.exe
+set gawk=%GITROOTDIR%\bot\scripts\bin\gawk.exe
 
 set smvdir=%zipbase%\%SMVEDITION%
 
@@ -36,18 +34,18 @@ if exist %smvdir% echo ***error: %smvdir% was not deleted
 
 mkdir %smvdir%
 
-CALL :COPY  "%scriptdir%..\nightly\fds_forbundle\set_path.bat" "%smvdir%\set_path.bat"
-CALL :COPY  %reporoot%\smv\Build\smokeview\intel_win\smokeview_win.exe %smvdir%\smokeview.exe
+CALL :COPY  "%GITROOTDIR%\bot\Bundlebot\nightly\fds_forbundle\set_path.bat" "%smvdir%\set_path.bat"
+CALL :COPY  %GITROOTDIR%\smv\Build\smokeview\intel_win\smokeview_win.exe %smvdir%\smokeview.exe
 
 echo copying .png files
 copy %forbundle%\*.png %smvdir%\.>Nul
 
 CALL :COPY  %forbundle%\volrender.ssf %smvdir%\volrender.ssf
 
-CALL :COPY  %reporoot%\smv\Build\pnginfo\intel_win\pnginfo_win.exe       %smvdir%\pnginfo.exe
-CALL :COPY  %reporoot%\smv\Build\part2iso\intel_win\part2iso_win.exe     %smvdir%\part2iso.exe
-CALL :COPY  %reporoot%\smv\Build\fds2fed\intel_win\fds2fed_win.exe       %smvdir%\fds2fed.exe
-CALL :COPY  %reporoot%\smv\Build\wind2fds\intel_win\wind2fds_win.exe     %smvdir%\wind2fds.exe
+CALL :COPY  %GITROOTDIR%\smv\Build\pnginfo\intel_win\pnginfo_win.exe       %smvdir%\pnginfo.exe
+CALL :COPY  %GITROOTDIR%\smv\Build\part2iso\intel_win\part2iso_win.exe     %smvdir%\part2iso.exe
+CALL :COPY  %GITROOTDIR%\smv\Build\fds2fed\intel_win\fds2fed_win.exe       %smvdir%\fds2fed.exe
+CALL :COPY  %GITROOTDIR%\smv\Build\wind2fds\intel_win\wind2fds_win.exe     %smvdir%\wind2fds.exe
 
 echo Unpacking Smokeview %versionbase% installation files > %forbundle%\unpack.txt
 echo Updating Windows Smokeview to %versionbase%          > %forbundle%\message.txt
@@ -74,27 +72,25 @@ copy %forbundle%\colorbars\rainbow\*.csv   %smvdir%\colorbars\rainbow   >Nul
 copy %forbundle%\colorbars\divergent\*.csv %smvdir%\colorbars\divergent >Nul
 
 CALL :COPY  %forbundle%\objects.svo                   %smvdir%\.
-CALL :COPY  %reporoot%\webpages\SMV_Release_Notes.htm %smvdir%\release_notes.html
+CALL :COPY  %GITROOTDIR%\webpages\SMV_Release_Notes.htm %smvdir%\release_notes.html
 CALL :COPY  %forbundle%\.smokeview_bin                %smvdir%\.
 
 if "%scan_bundle%" == "0" goto endifscan
 call :IS_FILE_INSTALLED clamscan
-set nightlydir=%reporoot%\bot\Bundlebot\nightly
-set logdir=%nightlydir%\output
 if not exist %bundles%\%zipbase% error ***error: %bundles%\%zipbase% does not exist
 if %ERRORLEVEL% == 1 goto elsescan
   if not exist %bundles%\%zipbase% goto elsescan
-  set scanlog=%logdir%\%zipbase%_log.txt
-  set vscanlog=%logdir%\%zipbase%.csv
-  set preamble=%logdir%\preamble.csv
-  set summary=%logdir%\summary.txt
-  set nvscanlog=%logdir%\%zipbase%_nlog.txt
+  set scanlog=%OUTDIR%\%zipbase%_log.txt
+  set vscanlog=%OUTDIR%\%zipbase%.csv
+  set preamble=%OUTDIR%\preamble.csv
+  set summary=%OUTDIR%\summary.txt
+  set nvscanlog=%OUTDIR%\%zipbase%_nlog.txt
   echo ***scanning bundle
   echo    input: %bundles%\%zipbase%
   echo    output: %vscanlog%
   clamscan -r %bundles%\%zipbase% > %scanlog% 2>&1
   echo ***adding sha256 hashes
-  cd %nightlydir%
+  cd %NIGHTLYDIR%
   powershell.exe -NoLogo -NoProfile -NonInteractive -Command ^
     "$root = Join-Path $env:USERPROFILE '.bundle\bundles\';" ^
     "foreach ($line in Get-Content -LiteralPath $env:scanlog) {" ^
@@ -104,7 +100,7 @@ if %ERRORLEVEL% == 1 goto elsescan
     "  if ($file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { $file = $file.Substring($root.Length) };" ^
     "  '{0},{1},{2}' -f $file, $hash, $status" ^
     "}" > "%vscanlog%"
-  cd %nightlydir%
+  cd %NIGHTLYDIR%
   echo ***removing %zipbase% from filepaths
   call "%sed%" -i.bak "s/%zipbase%/SMV6/g"   %vscanlog%
 
@@ -119,7 +115,7 @@ if %ERRORLEVEL% == 1 goto elsescan
   call "%sed%" "s/,,/ /g" %summary%     >> %vscanlog%
 
   echo complete
-  cd %nightlydir%
+  cd %NIGHTLYDIR%
   "%grep%" Infected %vscanlog% | %gawk% -F":" "{print $2}" > %nvscanlog%
   set have_virus=1
   set /p ninfected=<%nvscanlog%

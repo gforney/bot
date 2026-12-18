@@ -53,7 +53,7 @@ if "%~5"=="--clean-staging" exit /b 0
 
 set  in_shortcut=%userprofile%\.bundle\BUNDLE\WINDOWS\repoexes
 
-call %SCRIPTDIR%\\get_repo_info.bat %GITROOTDIR%\fds 1 > FDSREPODATE.out
+call %GITROOTDIR%\bot\Scripts\get_repo_info.bat %GITROOTDIR%\fds 1 > FDSREPODATE.out
 set /p FDSREPODATE=<FDSREPODATE.out
 erase FDSREPODATE.out
 
@@ -125,8 +125,7 @@ CALL :COPY  %bundle_dir%\smv\smokeview.exe  %out_smv%\smokeview.exe
 set curdir=%CD%
 
 :: copy run-time mpi files
-cd "%SCRIPTDIR%"
-call copy_oneapi_libs.bat %out_bin%
+call %SCRIPTDIR%\copy_oneapi_libs.bat %out_bin%
 cd %CURDIR%
 
 CALL :COPY  %bundle_dir%\smv\pnginfo.exe    %out_smv%\pnginfo.exe
