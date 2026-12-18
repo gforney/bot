@@ -1,14 +1,14 @@
 @echo off
 setlocal
-set "grep=%~dp0..\..\..\Scripts\grep.bat"
+set grep=%GITROOTDIR%\bot\Scripts\grep.bat
+set gawk=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
+set NIGHTLYDIR=%GITROOTDIR%\bot\Bundlebot\nightly
 
 set error=0
 set USE_C=0
 set CURDIR=%CD%
 
 call :getopts %*
-
-set gawk=%CURDIR%\..\..\Scripts\bin\gawk.exe
 
 if %USE_C% == 1 goto skip1
 call :getfile FDS_INFO.txt
@@ -19,13 +19,13 @@ call :getfile FDS_INFO.txt
 goto eof
 
 :skip1
-cd ..\..\..\fds
-git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %CURDIR%\output\FDS_REVISION
-git rev-parse --short=7 HEAD > %CURDIR%\output\FDS_HASH || exit /b 1
+cd %GITROOTDIR%\fds
+git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %NIGHTLYDIR%\output\FDS_REVISION
+git rev-parse --short=7 HEAD                                                         > %NIGHTLYDIR%\output\FDS_HASH || exit /b 1
 
-cd ..\smv
-git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %CURDIR%\output\SMV_REVISION
-git rev-parse --short=7 HEAD > %CURDIR%\output\SMV_HASH || exit /b 1
+cd %GITROOTDIR%\smv
+git describe --long --abbrev=7 | %gawk% "{ sub(/-[^-]+$/, \"\"); print }"            > %NIGHTLYDIR%\output\SMV_REVISION
+git rev-parse --short=7 HEAD                                                         > %NIGHTLYDIR%\output\SMV_HASH || exit /b 1
 goto eof
 
 

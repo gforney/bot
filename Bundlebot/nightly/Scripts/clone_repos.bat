@@ -16,24 +16,22 @@ if NOT "x%smv_hash%" == "x" goto skip_smv_hash
 :skip_smv_hash
 
 set CURDIR=%CD%
-cd ..\..\..
-set REPOROOT=%CD%
 
 ::***clone fds and smv repos
 
-cd %REPOROOT%\bot\\Scripts
+cd %GITROOTDIR%\bot\Scripts
 call setup_repos -T -n
 
 ::***setup fds repo
 
-cd %REPOROOT%\fds
+cd %GITROOTDIR%\fds
 git checkout -b nightly %fds_hash%
 git describe --abbrev=7 --dirty --long
 git branch -a
 
 ::***setup smv repo
 
-cd %REPOROOT%\smv
+cd %GITROOTDIR%\smv
 git checkout -b nightly %smv_hash%
 git describe --abbrev=7 --dirty --long
 git branch -a

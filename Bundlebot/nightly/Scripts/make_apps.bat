@@ -13,17 +13,9 @@ echo. > %clean_log%
 echo. > %compile_log%
 echo. > %error_log%
 
-cd ..\..\..
-set REPOROOT=%CD%
-
-cd %REPOROOT%\smv\
-set smvrepo=%CD%
-
-cd %REPOROOT%\fds
-set fdsrepo=%CD%
-
-cd %REPOROOT%\bot
-set botrepo=%CD%
+set smvrepo=%GITROOTDIR%\smv
+set fdsrepo=%GITROOTDIR%\fds
+set botrepo=%GITROOTDIR%\bot
 
 cd %smvrepo%\Source
 echo ***cleaning %smvrepo%\Source
