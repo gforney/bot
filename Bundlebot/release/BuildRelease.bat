@@ -30,5 +30,5 @@ if not "%BUNDLE_NIGHTLY_RESULT%"=="0" exit /b %BUNDLE_NIGHTLY_RESULT%
 
 if "X%UPLOADBUNDLE%" == "X" goto :EOF
 set "TITLE=Bundle Test - %BUNDLE_FDS_TAG%/%BUNDLE_FDS_HASH% - %BUNDLE_SMV_TAG%/%BUNDLE_SMV_HASH%"
-gh release edit FDS_TEST -t %TITLE% -R github.com/%username%/test_bundles
+gh release edit FDS_TEST -t "%TITLE%" -R github.com/%username%/test_bundles
 :EOF
