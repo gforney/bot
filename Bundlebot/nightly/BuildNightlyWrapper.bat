@@ -25,7 +25,7 @@ echo.                                                        >  %outfile% 2>&1
 echo ------------------------------------------------------  >> %outfile% 2>&1
 echo ------------------------------------------------------  >> %outfile% 2>&1
 echo Updating bot repo                                       >> %outfile% 2>&1
-cd ..\..\Scripts
+cd %GITROOTDIR%\bot\Scripts
 call update_repos -b -m > Nul 2>&1
 
 cd %CURDIRW%

@@ -36,22 +36,13 @@ if "x%STOPSCRIPT%" == "x" goto endif
 
 if not exist %userprofile%\.bundle mkdir %userprofile%\.bundle
 
-:: define directories used by script
+:: define directories and programs used by script
 
-set CURDIR=%CD%
-
-cd %CURDIR%\output
-set OUTDIR=%CD%
-cd %CURDIR%
-
-cd ..\..\..
-set GITROOT=%CD%
-cd %CURDIR%
-
-set GAWK=%GITROOT%\bot\scripts\bin\gawk.exe
+set OUTDIR=%GITROOTDIR%\out
+set GAWK=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
 
 if x%USE_CURRENT% == x0 goto else_use_current
-  cd %GITROOT%\smv
+  cd %GITROOTDIR%\smv
   git describe | %GAWK% "{ sub(/-[^-]+$/, \"\"); print }"            > %OUTDIR%\SMV_REVISION
   git describe | %GAWK% "{ match($0, /-g([^-]+)$/, a); print a[1] }" > %OUTDIR%\SMV_HASH
   set /p smv_hash=<%OUTDIR%\SMV_HASH
@@ -65,7 +56,7 @@ if x%USE_CURRENT% == x0 goto else_use_current
   call "%NIGHTLYSCRIPTDIR%\clone_smv_repo.bat" %smv_hash%  %S_BRANCH% > %OUTDIR%\stage2_clone 2>&1
 :endif_use_current
 
-cd %GITROOT%\smv
+cd %GITROOTDIR%\smv
 git describe --abbrev=7 --long --dirty > %OUTDIR%\smvrepo_revision
 set /p smvrepo_revision=<%OUTDIR%\smvrepo_revision
 set BUNDLE_SMV_TAG=%smvrepo_revision%
@@ -76,7 +67,7 @@ echo.
 set progs=LIBS pnginfo part2iso fds2fed wind2fds smokeview
 for %%x in ( %progs% ) do (
   title Building %%x
-  cd %GITROOT%\smv\Build\%%x\intel_win
+  cd %GITROOTDIR%\smv\Build\%%x\intel_win
   echo *** building %%x
   call make_%%x > %OUTDIR%\stage4_%%x 2>&1
 ) 
@@ -85,7 +76,7 @@ echo *** bundling smokeview
 Title Building Smokeview bundle
 
 set scan_smv_bundle=1
-cd %CURDIR%\..\release
+cd %GITROOTDIR%\bot\BUndlebot\release
 call make_smv_bundle %BUNDLE_SMV_TAG% %scan_smv_bundle%
 
 cd %CURDIR%

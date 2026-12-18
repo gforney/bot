@@ -58,14 +58,12 @@ set NIGHTLY=yes
 if "x%IS_RELEASE%" == "x1" set NIGHTLY=no
 
 set BUNDLESCRIPTDIR=%CD%
-cd ..\..\..
-set REPOROOT=%CD%
 
-cd %REPOROOT%\bot
+cd %GITROOTDIR%\bot
 set BOTREPO=%CD%
 set GAWK=%BOTREPO%\scripts\bin\gawk.exe
 
-if exist %REPOROOT%\webpages goto endif2
+if exist %GITROOTDIR%\webpages goto endif2
   echo ***error: the webpages repo does not exist
   cd %BUNDLESCRIPTDIR%
   exit /b 1
@@ -76,7 +74,7 @@ if %ONLY_INSTALLER% == 1 goto skip1
 echo.
 echo ***updating web and wiki repos
 echo.
-cd %REPOROOT%\bot\Scripts
+cd %GITROOTDIR%\bot\Scripts
 call update_repos -w > Nul
 :skip1
 
@@ -119,8 +117,8 @@ goto branches_ready
 :current_branches
 set FDS_BRANCH_BUNDLER=unknown
 set SMV_BRANCH_BUNDLER=unknown
-for /f "delims=" %%B in ('git -C "%REPOROOT%\fds" rev-parse --abbrev-ref HEAD') do set "FDS_BRANCH_BUNDLER=%%B"
-for /f "delims=" %%B in ('git -C "%REPOROOT%\smv" rev-parse --abbrev-ref HEAD') do set "SMV_BRANCH_BUNDLER=%%B"
+for /f "delims=" %%B in ('git -C "%GITROOTDIR%\fds" rev-parse --abbrev-ref HEAD') do set "FDS_BRANCH_BUNDLER=%%B"
+for /f "delims=" %%B in ('git -C "%GITROOTDIR%\smv" rev-parse --abbrev-ref HEAD') do set "SMV_BRANCH_BUNDLER=%%B"
 :branches_ready
 
 echo.                                                         > %LOGFILE%
@@ -151,12 +149,12 @@ if "x%USE_CURRENT%" == "x-C" goto skiptag
 :: clone fds and smv repos
 call "%NIGHTLYSCRIPTDIR%\clone_repos.bat" %FDS_HASH_BUNDLER% %SMV_HASH_BUNDLER%  || exit /b 1
 if "%NIGHTLY%" == "yes" goto skiptag
-  cd %REPOROOT%\fds
+  cd %GITROOTDIR%\fds
   git tag -a %FDS_TAG% -m "repo: fds tag: %FDS_TAG%"
   git branch -m release
   git describe --dirty --long
 
-  cd %REPOROOT%\smv
+  cd %GITROOTDIR%\smv
   git tag -a %SMV_TAG% -m "repo: smv tag: %SMV_TAG%"
   git branch -m release
   git describe --dirty --long

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "grep=%~dp0..\..\..\Scripts\grep.bat"
+set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
 set FDS_REVISION_ARG=%1
 set SMV_REVISION_ARG=%2
 set nightly=%3
@@ -15,14 +15,12 @@ set smvversion=%SMVEDITION%
 
 :: get git root directory
 
-set scriptdir=%~dp0
+set NIGHTLYDIR=%GITROOTDIR%\bot\Bundlebot\nightly
+set SCRIPTDIR=%NIGHTLYDIR%\Scripts
 set curdir=%CD%
-set logdir=%curdir%\output
-cd /d "%scriptdir%..\..\..\.."
-set GITROOT=%CD%
-cd /d "%scriptdir%.."
+set logdir=%NIGHTLYDIR%\output
 set returncode=0
-set gawk=%GITROOT%\bot\scripts\bin\gawk.exe
+set gawk=%GITROOTDIR%\bot\Scripts\bin\gawk.exe
 
 :: setup .bundle and upload directories
 
@@ -55,7 +53,7 @@ if "%~5"=="--clean-staging" exit /b 0
 
 set  in_shortcut=%userprofile%\.bundle\BUNDLE\WINDOWS\repoexes
 
-call %GITROOT%\bot\Scripts\get_repo_info.bat %GITROOT%\fds 1 > FDSREPODATE.out
+call %SCRIPTDIR%\\get_repo_info.bat %GITROOTDIR%\fds 1 > FDSREPODATE.out
 set /p FDSREPODATE=<FDSREPODATE.out
 erase FDSREPODATE.out
 
@@ -63,10 +61,10 @@ set FDSREPODATE=_%FDSREPODATE%
 set FDSREPODATE=
 
 echo %basename%> %TEMP%\fds_smv_basename.txt
-set getrepoinfo=%GITROOT%\bot\Scripts\get_repo_info.bat
+set getrepoinfo=%GITROOTDIR%\bot\Scripts\get_repo_info.bat
 
 set in_pdf=%userprofile%\.bundle\pubs
-set smv_forbundle=%GITROOT%\smv\Build\for_bundle
+set smv_forbundle=%GITROOTDIR%\smv\Build\for_bundle
 
 set out_bundle=%basedir%\firemodels
 set out_bin=%out_bundle%\%fdsversion%\bin
@@ -76,21 +74,21 @@ set out_guides="%out_doc%\Guides_and_Release_Notes"
 set out_web="%out_doc%\FDS_on_the_Web"
 set out_fdsexamples=%out_bundle%\%fdsversion%\Examples
 set out_smvexamples=%out_bundle%\%smvversion%\Examples
-set fds_examples=%GITROOT%\fds\Verification
-set smv_examples=%GITROOT%\smv\Verification
+set fds_examples=%GITROOTDIR%\fds\Verification
+set smv_examples=%GITROOTDIR%\smv\Verification
 
 set out_smv=%out_bundle%\%smvversion%
 set out_textures=%out_smv%\textures
 set out_colorbars=%out_smv%\colorbars
 
-set fds_casessh=%GITROOT%\fds\Verification\FDS_Cases.sh
-set fds_casesbat=%GITROOT%\fds\Verification\FDS_Cases.bat
-set smv_casessh=%GITROOT%\smv\Verification\scripts\SMV_Cases.sh
+set fds_casessh=%GITROOTDIR%\fds\Verification\FDS_Cases.sh
+set fds_casesbat=%GITROOTDIR%\fds\Verification\FDS_Cases.bat
+set smv_casessh=%GITROOTDIR%\smv\Verification\scripts\SMV_Cases.sh
 
-set copyFDScases=%GITROOT%\bot\Bundlebot\fds\scripts\copyFDScases.bat
-set copyCFASTcases=%GITROOT%\bot\Bundlebot\fds\scripts\copyCFASTcases.bat
+set copyFDScases=%GITROOTDIR%\bot\Bundlebot\fds\scripts\copyFDScases.bat
+set copyCFASTcases=%GITROOTDIR%\bot\Bundlebot\fds\scripts\copyCFASTcases.bat
 
-set fds_forbundle=%GITROOT%\bot\Bundlebot\nightly\fds_forbundle
+set fds_forbundle=%GITROOTDIR%\bot\Bundlebot\nightly\fds_forbundle
 
 mkdir "%basedir%" || exit /b 4
 mkdir %out_bundle%
@@ -127,8 +125,8 @@ CALL :COPY  %bundle_dir%\smv\smokeview.exe  %out_smv%\smokeview.exe
 set curdir=%CD%
 
 :: copy run-time mpi files
-cd /d "%scriptdir%.."
-call "%scriptdir%copy_oneapi_libs.bat" %out_bin%
+cd "%SCRIPTDIR%"
+call copy_oneapi_libs.bat %out_bin%
 cd %CURDIR%
 
 CALL :COPY  %bundle_dir%\smv\pnginfo.exe    %out_smv%\pnginfo.exe
@@ -183,7 +181,7 @@ echo.
 echo *** copying FDS documentation
 echo.
 
-CALL :COPY  "%GITROOT%\webpages\FDS_Release_Notes.htm"   %out_guides%\FDS_Release_Notes.htm
+CALL :COPY  "%GITROOTDIR%\webpages\FDS_Release_Notes.htm"   %out_guides%\FDS_Release_Notes.htm
 CALL :COPY  %in_pdf%\FDS_Config_Management_Plan.pdf      %out_guides%\.
 CALL :COPY  %in_pdf%\FDS_User_Guide.pdf                  %out_guides%\.
 CALL :COPY  %in_pdf%\FDS_Technical_Reference_Guide.pdf   %out_guides%\.
@@ -202,9 +200,9 @@ echo.
 echo *** copying startup shortcuts
 echo.
  
-CALL :COPY "%GITROOT%\webpages\SMV_Release_Notes.htm"   "%out_guides%\Smokeview_release_notes.html"
-CALL :COPY "%fds_forbundle%\Overview.html"              "%out_doc%\Overview.html"
-CALL :COPY "%fds_forbundle%\FDS_Web_Site.url"           "%out_web%\Official_Web_Site.url"
+CALL :COPY "%GITROOTDIR%\webpages\SMV_Release_Notes.htm" "%out_guides%\Smokeview_release_notes.html"
+CALL :COPY "%fds_forbundle%\Overview.html"               "%out_doc%\Overview.html"
+CALL :COPY "%fds_forbundle%\FDS_Web_Site.url"            "%out_web%\Official_Web_Site.url"
 
 set RUNTFDS=call %copyFDScases%
 set RUNCFAST=call %copyCFASTcases%
@@ -258,7 +256,7 @@ if %ERRORLEVEL% == 1 goto elsescan
   )
   echo complete
   echo.
-  cd /d "%scriptdir%.."
+  cd %SCRIPTDIR%
   "%grep%" Infected "%scanlog%" | %gawk% -F":" "{print $2}" > "%nscanlog%"
   set "ninfected="
   for /f "usebackq tokens=1" %%I in ("%nscanlog%") do set "ninfected=%%I"

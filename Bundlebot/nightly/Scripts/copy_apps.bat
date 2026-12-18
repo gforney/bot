@@ -3,13 +3,8 @@ setlocal
 set error=0
 set type=%1
 
-set scriptdir=%~dp0
-set curdir=%CD%
-cd /d "%scriptdir%..\..\..\.."
-set GITROOT=%CD%
-set fdsrepo=%GITROOT%\fds
-set smvrepo=%GITROOT%\smv
-cd /d "%curdir%"
+set fdsrepo=%GITROOTDIR%\fds
+set smvrepo=%GITROOTDIR%\smv
 
 set BUNDLE_DIR=%userprofile%\.bundle
 
@@ -72,3 +67,4 @@ exit /b
 
 if "%error%" == "0" exit /b 0
 exit /b 1
+ 
