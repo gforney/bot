@@ -1,4 +1,8 @@
 #!/bin/bash
+
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 option=$1
 
 if [ "$option" != "nightly" ]; then
@@ -7,7 +11,6 @@ else
   APPOWNER=firemodels
 fi
 
-CURDIR=`pwd`
 source config.sh
 
 cd smvbundles
@@ -16,7 +19,7 @@ BUNDLEDIR=`pwd`
 echo ***cleaning $BUNDLEDIR
 git clean -dxf
 
-cd $CURDIR
+cd $$GITROOTDIR/bot/Bundlebot/release
 
 BUNDLE_BASE=${BUNDLE_SMV_TAG}_
 
@@ -38,5 +41,4 @@ DOWNLOADFILE  $APPOWNER ${BUNDLE_BASE}win.exe
 DOWNLOADFILE $APPOWNER ${BUNDLE_BASE}win_manifest.html
 
 echo ***files downloaded to $BUNDLEDIR
-cd $CURDIR
 exit 0

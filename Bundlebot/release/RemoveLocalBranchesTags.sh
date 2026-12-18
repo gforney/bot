@@ -1,5 +1,8 @@
 #!/bin/bash
 
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 if [[ "${1:-}" == -h ]]; then
   cat <<'EOF'
 Usage: ./RemoveLocalBranchesTags.sh [-h]
@@ -16,14 +19,11 @@ fi
 # Remove local branches and all local tags absent from every configured remote.
 # Unmerged branches are deleted too. Checked-out branches are protected.
 
-SCRIPTDIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
-FMROOT="$(cd -- "$SCRIPTDIR/../../.." && pwd)" || exit 1
-
 process_repo() (
   repo=$1
   echo "----------------------------------------------"
   echo "repo: $repo"
-  cd -- "$FMROOT/$repo" || exit 1
+  cd -- "$GITROOTDIR/$repo" || exit 1
 
   # Collect every local tag; keep tags whose names exist on any remote.
   local_tags=$(git tag --list) || exit 1

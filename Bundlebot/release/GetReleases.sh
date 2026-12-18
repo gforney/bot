@@ -1,20 +1,23 @@
 #!/bin/bash
+
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 OWNER=$1
 
 if [ "$OWNER" == "" ]; then
   OWNER=`whoami`
 fi
 
-CURDIR=`pwd`
 source config.sh
 
-cd bundles
-BUNDLEDIR=`pwd`
+BUNDLEDIR=$GITROOTDIR/bot/Bundlebot/release/bundles
 
 echo ***cleaning $BUNDLEDIR
+cd $BUNDLEDIR
 git clean -dxf
 
-cd $CURDIR
+cd $GITROOTDIR/bot/Bundlebot/release
 
 BUNDLE_BASE=${BUNDLE_FDS_TAG}_${BUNDLE_SMV_TAG}_
 
@@ -46,5 +49,4 @@ DOWNLOADFILE FDS_TEST ${BUNDLE_BASE}win.exe
 DOWNLOADFILE FDS_TEST ${BUNDLE_BASE}win_manifest.html
 
 echo ***files downloaded to $BUNDLEDIR
-cd $CURDIR
 exit 0

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 MAILTO=
 if [ "$BUNDLE_EMAIL" != "" ]; then
   MAILTO="-m $BUNDLE_EMAIL"
@@ -57,27 +60,22 @@ if [ "$PROCEED" == "" ]; then
   read val
 fi
 
-CURDIR=`pwd`
-
-cd ../../..
-REPOROOT=`pwd`
-cd $CURDIR
-
 echo ***clean files
-cd $CURDIR/../../Firebot
+cd $GITROOTDIR/bot/Firebot
 git clean -dxf >& /dev/null
-cd $CURDIR/output
+
+cd $GITROOTDIR/bot/Bundlebot/release/output
 git clean -dxf >& /dev/null
-cd $CURDIR/../nightly
+
+cd $GITROOTDIR/bot/Bundlebot/nightly
 git clean -dxf >& /dev/null
 
 echo ***clone repos
-cd $REPOROOT/bot/Scripts
+cd $GITROOTDIR/bot/Scripts
 ./setup_repos.sh -b -D
 ./update_repos.sh -w
-cd $CURDIR
 
 # build manuals
-cd $REPOROOT/bot/Firebot
+cd $GITROOTDIR/bot/Firebot
 echo ./run_firebot.sh -y -f -q firebot $MAILTO -U -r test_bundles $OWNER
      ./run_firebot.sh -y -f -q firebot $MAILTO -U -r test_bundles $OWNER

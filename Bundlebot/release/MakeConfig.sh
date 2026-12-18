@@ -1,4 +1,8 @@
 #!/bin/bash
+
+GITROOTDIRDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIRDIR
+
 # This script builds the configuration scripts used to build bundles
 # A positional base_tag also sets the default SMV and CFAST tags.
 # Usage: ./MakeConfig.sh [base_tag | -f base_tag | -b base_tag] [-o BASH|DOS] [-c cfast_tag] [-s smv_tag]
@@ -72,11 +76,6 @@ fi
 export HEAD COMMENT EXPORT
 
 repos="bot cad cfast exp fds fig out smv"
-CURDIR=`pwd`
-gitroot=$CURDIR/../../..
-cd $gitroot
-gitroot=`pwd`
-cd $CURDIR
 
 cat << EOF
 $HEAD
@@ -89,7 +88,7 @@ EOF
 
 for repo in $repos
 do
-cd $gitroot/$repo
+cd $GITROOTDIR/$repo
 REPOVERSION=`git describe --dirty --long`
 HASH=`git rev-parse --short HEAD`
 if [ "$repo" == "bot" ]; then

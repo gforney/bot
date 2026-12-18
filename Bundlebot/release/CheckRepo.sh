@@ -1,4 +1,8 @@
 #!/bin/bash
+
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
+
 source config.sh
 
 GETREV ()
@@ -6,7 +10,7 @@ GETREV ()
 repo=$1
 CONFIGVERSION=$2
 CONFIGTAG=$3
-cd $gitroot/$repo
+cd $GITROOTDIR/$repo
 REPO=$(echo "$repo" | awk '{print toupper($0)}')
 REPOVERSION=`git describe --dirty --long`
 HASH=`git rev-parse --short HEAD`
@@ -17,12 +21,6 @@ echo "repo   $HASH"
 echo "config $CONFIGVERSION"
 echo ""
 }
-
-CURDIR=`pwd`
-gitroot=$CURDIR/../../..
-cd $gitroot
-gitroot=`pwd`
-cd $CURDIR
 
 GETREV cad $BUNDLE_CAD_HASH $BUNDLE_CAD_TAG
 GETREV exp $BUNDLE_EXP_HASH $BUNDLE_EXP_TAG

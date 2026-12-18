@@ -1,6 +1,7 @@
 #!/bin/bash
 
-CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" || exit 1
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
 
 if [[ "${1:-}" == -h ]]; then
   cat <<'EOF'
@@ -15,12 +16,11 @@ EOF
 fi
 
 source ./config.sh || exit 1
-gitroot="$(cd ../../.. && pwd)" || exit 1
 
 GETREV ()
 {
   local repo="$1" config_version="$2" config_tag="$3"
-  local repo_dir="$gitroot/$repo" worktree repo_version branch
+  local repo_dir="$GITROOTDIR/$repo" worktree repo_version branch
 
   # At a worktree root, Git reports true followed by an empty path prefix.
   if ! worktree=$(git -C "$repo_dir" rev-parse --is-inside-work-tree --show-prefix 2>/dev/null) ||
