@@ -1,6 +1,5 @@
 @echo off
 setlocal
-for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
 
 set "NIGHTLYDIR=%GITROOTDIR%\bot\Bundlebot\nightly"
 set "SUFFIX=nightly_win"
