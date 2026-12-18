@@ -1,6 +1,7 @@
 @echo off
 setlocal
 for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
+set "NIGHTLYSCRIPTDIR=%~dp0Scripts"
 
 set "grep=%~dp0..\..\Scripts\grep.bat"
 if "%~1"=="-h" (
@@ -95,7 +96,7 @@ if "x%IS_RELEASE%" == "x" goto else4
   goto endif4
 :else4
 :: use the current repos with -C, otherwise use the latest firebot pass
-  call get_hash_revisions.bat %USE_CURRENT% || exit /b 1
+  call "%NIGHTLYSCRIPTDIR%\get_hash_revisions.bat" %USE_CURRENT% || exit /b 1
   set /p FDS_HASH_BUNDLER=<output\FDS_HASH
   set /p SMV_HASH_BUNDLER=<output\SMV_HASH
   set /p FDS_REVISION_BUNDLER=<output\FDS_REVISION
@@ -106,7 +107,7 @@ if "x%IS_RELEASE%" == "x" goto else4
   erase output\SMV_REVISION
 :endif4
 
-call make_bundle %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% "%SKIP_VIRUS_SCAN%" --clean-staging || exit /b 4
+call "%NIGHTLYSCRIPTDIR%\make_bundle.bat" %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% "%SKIP_VIRUS_SCAN%" --clean-staging || exit /b 4
 
 set FDS_BRANCH_BUNDLER=nightly
 set SMV_BRANCH_BUNDLER=nightly
@@ -148,7 +149,7 @@ type %LOGFILE%
 if %ONLY_INSTALLER% == 1 goto skip2
 if "x%USE_CURRENT%" == "x-C" goto skiptag
 :: clone fds and smv repos
-call clone_repos %FDS_HASH_BUNDLER% %SMV_HASH_BUNDLER%  || exit /b 1
+call "%NIGHTLYSCRIPTDIR%\clone_repos.bat" %FDS_HASH_BUNDLER% %SMV_HASH_BUNDLER%  || exit /b 1
 if "%NIGHTLY%" == "yes" goto skiptag
   cd %REPOROOT%\fds
   git tag -a %FDS_TAG% -m "repo: fds tag: %FDS_TAG%"
@@ -164,32 +165,32 @@ if "%NIGHTLY%" == "yes" goto skiptag
 echo ***building apps
 
 cd %BUNDLESCRIPTDIR%
-call make_apps         || exit /b 1
+call "%NIGHTLYSCRIPTDIR%\make_apps.bat"         || exit /b 1
 :skip2
 
 echo ***copying fds apps
 cd %BUNDLESCRIPTDIR%
-call copy_apps fds || exit /b 1
+call "%NIGHTLYSCRIPTDIR%\copy_apps.bat" fds || exit /b 1
 
 echo ***copying smv apps
 
 cd %BUNDLESCRIPTDIR%
-call copy_apps smv || exit /b 1
+call "%NIGHTLYSCRIPTDIR%\copy_apps.bat" smv || exit /b 1
 
 echo ***copying fds pubs
 
 cd %BUNDLESCRIPTDIR%
-call "%BUNDLESCRIPTDIR%\Scripts\copy_pubs.bat" firebot  %DOWNLOADOWNER% || exit /b 1
+call "%NIGHTLYSCRIPTDIR%\copy_pubs.bat" firebot  %DOWNLOADOWNER% || exit /b 1
 
 echo ***copying smv pubs
 
 cd %BUNDLESCRIPTDIR%
-call "%BUNDLESCRIPTDIR%\Scripts\copy_pubs.bat" smokebot %DOWNLOADOWNER% || exit /b 1
+call "%NIGHTLYSCRIPTDIR%\copy_pubs.bat" smokebot %DOWNLOADOWNER% || exit /b 1
 
 echo ***making bundle
 
 cd %BUNDLESCRIPTDIR%
-call make_bundle %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% "%SKIP_VIRUS_SCAN%" --staging-cleaned
+call "%NIGHTLYSCRIPTDIR%\make_bundle.bat" %FDS_REVISION_BUNDLER% %SMV_REVISION_BUNDLER% %NIGHTLY% "%SKIP_VIRUS_SCAN%" --staging-cleaned
 set HAVEVIRUS=%ERRORLEVEL%
 
 cd %BUNDLESCRIPTDIR%

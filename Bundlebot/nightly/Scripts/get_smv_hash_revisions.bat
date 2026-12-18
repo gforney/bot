@@ -1,5 +1,5 @@
 @echo off
-set "grep=%~dp0..\..\Scripts\grep.bat"
+set "grep=%~dp0..\..\..\Scripts\grep.bat"
 set error=0
 set SHASH=%1
 set SREVISION=%2

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "grep=%~dp0..\..\Scripts\grep.bat"
+set "grep=%~dp0..\..\..\Scripts\grep.bat"
 
 set error=0
 set USE_C=0

@@ -5,11 +5,11 @@ set type=%1
 
 set scriptdir=%~dp0
 set curdir=%CD%
-cd %scriptdir%\..\..\..
+cd /d "%scriptdir%..\..\..\.."
 set GITROOT=%CD%
 set fdsrepo=%GITROOT%\fds
 set smvrepo=%GITROOT%\smv
-cd %scriptdir%
+cd /d "%curdir%"
 
 set BUNDLE_DIR=%userprofile%\.bundle
 

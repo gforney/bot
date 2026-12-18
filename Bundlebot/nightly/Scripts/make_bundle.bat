@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "grep=%~dp0..\..\Scripts\grep.bat"
+set "grep=%~dp0..\..\..\Scripts\grep.bat"
 set FDS_REVISION_ARG=%1
 set SMV_REVISION_ARG=%2
 set nightly=%3
@@ -18,9 +18,9 @@ set smvversion=%SMVEDITION%
 set scriptdir=%~dp0
 set curdir=%CD%
 set logdir=%curdir%\output
-cd %scriptdir%\..\..\..
+cd /d "%scriptdir%..\..\..\.."
 set GITROOT=%CD%
-cd %scriptdir%
+cd /d "%scriptdir%.."
 set returncode=0
 set gawk=%GITROOT%\bot\scripts\bin\gawk.exe
 
@@ -127,8 +127,8 @@ CALL :COPY  %bundle_dir%\smv\smokeview.exe  %out_smv%\smokeview.exe
 set curdir=%CD%
 
 :: copy run-time mpi files
-cd %scriptdir%
-call copy_oneapi_libs.bat %out_bin%
+cd /d "%scriptdir%.."
+call "%scriptdir%copy_oneapi_libs.bat" %out_bin%
 cd %CURDIR%
 
 CALL :COPY  %bundle_dir%\smv\pnginfo.exe    %out_smv%\pnginfo.exe
@@ -258,7 +258,7 @@ if %ERRORLEVEL% == 1 goto elsescan
   )
   echo complete
   echo.
-  cd %scriptdir%
+  cd /d "%scriptdir%.."
   "%grep%" Infected "%scanlog%" | %gawk% -F":" "{print $2}" > "%nscanlog%"
   set "ninfected="
   for /f "usebackq tokens=1" %%I in ("%nscanlog%") do set "ninfected=%%I"

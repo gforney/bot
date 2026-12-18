@@ -9,14 +9,14 @@ if NOT "x%smv_hash%" == "x" goto skip_smv_hash
 :skip_smv_hash
 
 set scriptdir=%~dp0
-cd %scriptdir%
+cd /d "%scriptdir%.."
 cd ..\..\..
 set REPOROOT=%CD%
 
 cd %REPOROOT%\bot\\Scripts
 call setup_repos -S -n
 
-cd %scriptdir%
+cd /d "%scriptdir%.."
 
 cd %REPOROOT%\smv
 set smvrepo=%CD%
@@ -34,5 +34,5 @@ git checkout -b %branch_name% %smvtaghash%
 git describe --abbrev=7 --dirty --long
 git branch -a
 
-cd %scriptdir%
+cd /d "%scriptdir%.."
 

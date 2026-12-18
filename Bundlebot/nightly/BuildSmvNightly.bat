@@ -1,6 +1,7 @@
 @echo off
 setlocal
 for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
+set "NIGHTLYSCRIPTDIR=%~dp0Scripts"
 
 set "grep=%~dp0..\..\Scripts\grep.bat"
 if "%~1"=="-h" (
@@ -57,11 +58,11 @@ if x%USE_CURRENT% == x0 goto else_use_current
   cd %CURDIR%
   goto endif_use_current
 :else_use_current
-  call get_smv_hash_revisions %S_HASH% %S_REVISION% > %OUTDIR%\stage1_hash 2>&1
+  call "%NIGHTLYSCRIPTDIR%\get_smv_hash_revisions.bat" %S_HASH% %S_REVISION% > %OUTDIR%\stage1_hash 2>&1
   set /p smv_hash=<%OUTDIR%\SMV_HASH
 
   echo *** cloning smv repo
-  call clone_smv_repo %smv_hash%  %S_BRANCH% > %OUTDIR%\stage2_clone 2>&1
+  call "%NIGHTLYSCRIPTDIR%\clone_smv_repo.bat" %smv_hash%  %S_BRANCH% > %OUTDIR%\stage2_clone 2>&1
 :endif_use_current
 
 cd %GITROOT%\smv
