@@ -31,7 +31,7 @@ fi
 bundle_lock_acquire BuildRelease.pid || exit 1
 
 # build a release bundle using revision and tags defined in config.sh .
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 export DISABLEPUSH=1
 
 # for testing build bundle with a specified hash and tag

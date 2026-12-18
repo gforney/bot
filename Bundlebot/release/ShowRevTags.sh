@@ -15,7 +15,7 @@ EOF
   exit 0
 fi
 
-source ./config.sh || exit 1
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh" || exit 1
 
 GETREV ()
 {

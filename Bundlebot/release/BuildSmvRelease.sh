@@ -9,7 +9,7 @@ if [[ ${1:-} == -h || ${1:-} == -k ]]; then
   exec bash "$(dirname "$0")/../nightly/BuildSmvNightly.sh" "$1"
 fi
 bundle_lock_acquire || exit 1
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 
 cd ../nightly
 ./BuildSmvNightly.sh -R -U

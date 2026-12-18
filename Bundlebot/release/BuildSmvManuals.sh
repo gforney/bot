@@ -39,7 +39,7 @@ done
 shift $(($OPTIND-1))
 
 # this script runs smokebot to build smokeview manuals using revision and tags defined in config.sh
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 
 echo Smokeview manuals will be built using:
 echo "     OWNER: $OWNER"
@@ -62,7 +62,7 @@ echo ***clean files
 cd $GITROOTDIR/bot/Smokebot
 git clean -dxf >& /dev/null
 
-cd $GITROOTDIR/output
+cd $GITROOTDIR/bot/Bundlebot/release/output
 git clean -dxf >& /dev/null
 
 cd $GITROOTDIR/bot/Bundlebot/nightly/output

@@ -11,7 +11,7 @@ else
   APPOWNER=firemodels
 fi
 
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 
 cd smvbundles
 BUNDLEDIR=`pwd`
@@ -19,7 +19,7 @@ BUNDLEDIR=`pwd`
 echo ***cleaning $BUNDLEDIR
 git clean -dxf
 
-cd $$GITROOTDIR/bot/Bundlebot/release
+cd $GITROOTDIR/bot/Bundlebot/release
 
 BUNDLE_BASE=${BUNDLE_SMV_TAG}_
 

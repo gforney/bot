@@ -212,7 +212,6 @@ texturedir=$smv_bundle/textures
 MAKEINSTALLER=$SCRIPTDIR/make_installer.sh
 
 fds_cases=$GITROOTDIR/fds/Verification/FDS_Cases.sh
-fds_benchmark_cases=$GITROOTDIR/fds/Verification/FDS_Benchmark_Cases.sh
 smv_cases=$GITROOTDIR/smv/Verification/scripts/SMV_Cases.sh
 copyfdscase=$SCRIPTDIR/copyfdscase.sh
 copycfastcase=$SCRIPTDIR/copycfastcase.sh
@@ -345,7 +344,6 @@ export RUNCFAST=$copycfastcase
 echo "*** copying example files"
 cd $FDSExamplesDirectory
 $fds_cases
-#$fds_benchmark_cases
 cd $SMVExamplesDirectory
 $smv_cases
 rm -rf $OUTDIR/Immersed_Boundary_Method

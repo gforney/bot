@@ -1,7 +1,7 @@
 #!/bin/bash
 
-GITROOTDIRDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
-export GITROOTDIRDIR
+GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
+export GITROOTDIR
 
 # This script builds the configuration scripts used to build bundles
 # A positional base_tag also sets the default SMV and CFAST tags.

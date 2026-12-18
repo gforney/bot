@@ -3,7 +3,7 @@
 GITROOTDIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)" || exit 1
 export GITROOTDIR
 
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 
 GETREV ()
 {

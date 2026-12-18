@@ -9,7 +9,7 @@ if [ "$OWNER" == "" ]; then
   OWNER=`whoami`
 fi
 
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 
 BUNDLEDIR=$GITROOTDIR/bot/Bundlebot/release/bundles
 

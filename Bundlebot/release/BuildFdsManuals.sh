@@ -39,7 +39,7 @@ done
 shift $(($OPTIND-1))
 
 # this script runs firebot to build fds manuals using revision and tags defined in config.sh
-source config.sh
+source "$GITROOTDIR/bot/Bundlebot/release/config.sh"
 export DISABLEPUSH=1
 
 echo FDS manuals will be built using:
