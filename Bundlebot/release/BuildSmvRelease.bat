@@ -7,7 +7,7 @@ if "%~1"=="-h" (
   echo BuildSmvRelease uses the settings in config.bat.
   exit /b 0
 )
-call "%%GITROOT%\bot\Bundlebot\bundle_lock.bat" acquire || exit /b 1
+call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" acquire || exit /b 1
 call :run_bundle %*
 set "BUNDLE_BUILD_RESULT=%ERRORLEVEL%"
 if defined BUNDLE_LOCK_OWNED call "%~dp0..\bundle_lock.bat" release
@@ -38,7 +38,7 @@ call "%SCRIPTDIR%\clone_smv_repo.bat" %BUNDLE_SMV_HASH% release %BUNDLE_SMV_TAG%
 :: build apps
 set progs=LIBS pnginfo part2iso fds2fed wind2fds smokeview
 for %%x in ( %progs% ) do (
-  cd %GITROOT%\smv\Build\%%x\intel_win
+  cd %GITROOTDIR%\smv\Build\%%x\intel_win
   echo *** building %%x
   call make_%%x > %OUTDIR%\stage4_%%x 2>&1
 ) 
