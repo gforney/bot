@@ -21,7 +21,7 @@ set gawk=%GITROOTDIR%\bot\scripts\bin\gawk.exe
 
 set smvdir=%zipbase%\%SMVEDITION%
 
-cd %userprofile%
+cd /d %userprofile%
 if NOT exist .bundle\bundles mkdir .bundle\bundles
 cd .bundle\bundles
 set bundles=%CD%
@@ -54,8 +54,6 @@ CALL :COPY  %forbundle%\message.txt %zipbase%\message.txt
 CALL :COPY  %forbundle%\setup.bat   %zipbase%\setup.bat
 :: Adapt the copied installer, including installers from older smv revisions.
 powershell.exe -NoLogo -NoProfile -Command "$p=Join-Path $env:zipbase 'setup.bat'; $s=[IO.File]::ReadAllText($p).Replace('set_path.exe','set_path.bat'); [IO.File]::WriteAllText($p,$s,[Text.UTF8Encoding]::new($false))"
-
-set curdir=%CD%
 
 echo copying textures
 mkdir %smvdir%\textures
@@ -152,7 +150,7 @@ echo.
 echo --- Windows Smokeview installer, %zipbase%.exe, built
 echo.
 
-cd %CURDIR%
+cd /d %CURDIR%
 GOTO EOF
 
 :: -------------------------------------------------------------

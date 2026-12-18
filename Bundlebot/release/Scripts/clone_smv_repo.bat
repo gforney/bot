@@ -8,15 +8,11 @@ if NOT "x%smv_hash%" == "x" goto skip_smv_hash
 :skip_smv_hash
 
 set CURDIR=%CD%
-cd ..\..\..
-set REPOROOT=%CD%
 
-cd %REPOROOT%\bot\Scripts
+cd %GITROOTDIR%\bot\Scripts
 call setup_repos -S -n
 
-cd %CURDIR%
-
-cd %REPOROOT%\smv
+cd %GITROOTDIR%\smv
 set smvrepo=%CD%
 
 cd %smvrepo%

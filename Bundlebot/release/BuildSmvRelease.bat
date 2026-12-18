@@ -8,24 +8,26 @@ if "%~1"=="-h" (
   exit /b 0
 )
 call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" acquire || exit /b 1
+pushd %GITROOTDIR%\bot\Bundlebot\release
 call :run_bundle %*
 set "BUNDLE_BUILD_RESULT=%ERRORLEVEL%"
-if defined BUNDLE_LOCK_OWNED call "%~dp0..\bundle_lock.bat" release
+popd
+if defined BUNDLE_LOCK_OWNED call "%GITROOTDIR%\bot\Bundlebot\bundle_lock.bat" release
 exit /b %BUNDLE_BUILD_RESULT%
 
 :run_bundle
-call config
+call %GITROOTDIR%\bot\Bundlebot\release\config.bat
 
 set scan_bundle=1
 
 set basename=%BUNDLE_SMV_TAG%_win
 set fullfilebase=%userprofile%\.bundle\bundles\%basename%
 set CURDIR=%CD%
-set OUTDIR=%CURDIR%\output
+set OUTDIR=%GITROOTDIR%\bot\Bundlebot\release\output
 
 :: update web repo
-if NOT exist ..\..\..\webpages echo *** error webpages repos does not exist
-if NOT exist ..\..\..\webpages exit /b
+if NOT exist %GITROOTDIR%\webpages echo *** error webpages repos does not exist
+if NOT exist %GITROOTDIR%\webpages exit /b
 cd %GITROOTDIR%\webpages
 git remote update
 git merge origin/nist-pages
@@ -44,8 +46,7 @@ for %%x in ( %progs% ) do (
 ) 
 
 :: make bundle
-cd %SCRIPTDIR%
-call make_smv_bundle %BUNDLE_SMV_TAG% %scan_bundle%
+call %SCRIPTDIR%\make_smv_bundle.bat %BUNDLE_SMV_TAG% %scan_bundle%
 
 :: upload bundles
 

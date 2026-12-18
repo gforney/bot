@@ -1,15 +1,13 @@
 @echo off
 
-set CURDIR=%CD%
-call config.bat
+for %%I in (%~dp0..\..\..) do set "GITROOTDIR=%%~fI"
+call %GITROOTDIR%\bot\Bundlebot\release\config.bat
 
-cd smvbundles
-set BUNDLEDIR=%CD%
+set BUNDLEDIR=%GITROOTDIR%\bot\Bundlebot\release\smvbundles
 
 echo ***cleaning %BUNDLEDIR%
-git clean -dxf
+git -C %BUNDLEDIR% clean -dxf
 
-cd %CURDIR%
 
 set BUNDLE_BASE=%BUNDLE_SMV_TAG%_
 
@@ -27,7 +25,6 @@ call :downloadfile SMV_Technical_Reference_Guide.pdf
 call :downloadfile SMV_Verification_Guide.pdf
 
 echo ***files downloaded to %BUNDLEDIR%
-cd %CURDIR%
 goto eof
 
 ::----------------------------------------------------------

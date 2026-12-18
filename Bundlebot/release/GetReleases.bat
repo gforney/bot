@@ -5,16 +5,14 @@ set OWNER=%1
 
 if x%OWNER% == x set OWNER=%username%
 
-set CURDIR=%CD%
-call config
+for %%I in (%~dp0..\..\..) do set "GITROOTDIR=%%~fI"
+call %GITROOTDIR%\bot\Bundlebot\release\config.bat
 
-cd bundles
-set BUNDLEDIR=%CD%
+set BUNDLEDIR=%GITROOTDIR%\bot\Bundlebot\release\bundles
 
 echo ***cleaning %BUNDLEDIR%
-git clean -dxf
+git -C %BUNDLEDIR% clean -dxf
 
-cd %CURDIR%
 
 set BUNDLE_BASE=%BUNDLE_FDS_TAG%_%BUNDLE_SMV_TAG%_
 
@@ -37,7 +35,6 @@ call :downloadfile FDS_TEST %BUNDLE_BASE%osx_manifest.html
 call :downloadfile FDS_TEST %BUNDLE_BASE%win.exe
 call :downloadfile FDS_TEST %BUNDLE_BASE%win_manifest.html
 echo ***files downloaded to %BUNDLEDIR%
-cd %CURDIR%
 goto eof
 
 ::----------------------------------------------------------
