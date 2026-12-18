@@ -81,8 +81,6 @@ set out_smv=%out_bundle%\%smvversion%
 set out_textures=%out_smv%\textures
 set out_colorbars=%out_smv%\colorbars
 
-set fds_casessh=%GITROOTDIR%\fds\Verification\FDS_Cases.sh
-set fds_casesbat=%GITROOTDIR%\fds\Verification\FDS_Cases.bat
 set smv_casessh=%GITROOTDIR%\smv\Verification\scripts\SMV_Cases.sh
 
 set copyFDScases=%GITROOTDIR%\bot\Bundlebot\fds\scripts\copyFDScases.bat
