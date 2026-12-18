@@ -53,7 +53,7 @@ if "%~5"=="--clean-staging" exit /b 0
 
 set  in_shortcut=%userprofile%\.bundle\BUNDLE\WINDOWS\repoexes
 
-call %GITROOTDIR%\bot\Scripts\get_repo_info.bat %GITROOTDIR%\fds 1 > FDSREPODATE.out
+call %SCRIPTDIR%\get_repo_info.bat %GITROOTDIR%\fds 1 > FDSREPODATE.out
 set /p FDSREPODATE=<FDSREPODATE.out
 erase FDSREPODATE.out
 
@@ -61,7 +61,7 @@ set FDSREPODATE=_%FDSREPODATE%
 set FDSREPODATE=
 
 echo %basename%> %TEMP%\fds_smv_basename.txt
-set getrepoinfo=%GITROOTDIR%\bot\Scripts\get_repo_info.bat
+set getrepoinfo=%SCRIPTDIR%\get_repo_info.bat
 
 set in_pdf=%userprofile%\.bundle\pubs
 set smv_forbundle=%GITROOTDIR%\smv\Build\for_bundle
