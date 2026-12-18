@@ -1,13 +1,12 @@
 @echo off
-set "grep=%~dp0..\..\Scripts\grep.bat"
+for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
+set "grep=%GITROOTDIR%\bot\Scripts\grep.bat"
 
 ::-----------------------------------------------------------------------
 ::start of script
 ::-----------------------------------------------------------------------
 
 call :getopts %*
-
-set CURDIR=%CD%
 
 set INFO=FDS_INFO.txt
 if exist %INFO% erase %INFO%

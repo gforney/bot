@@ -1,4 +1,5 @@
 @echo off
+for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
 
 echo cleaning bundles directory
 cd bundles

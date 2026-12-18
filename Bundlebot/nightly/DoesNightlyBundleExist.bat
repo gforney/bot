@@ -1,5 +1,6 @@
 @echo off
 setlocal
+for %%I in ("%~dp0..\..\..") do set "GITROOTDIR=%%~fI"
 
 set "SUFFIX=nightly_win"
 set "INFO=FDS_INFO.txt"
