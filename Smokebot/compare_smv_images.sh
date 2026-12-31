@@ -16,10 +16,10 @@ echo ""
 echo "Options:"
 echo "-1 dir - directory containing images to be compared. $REFDEF"
 echo "-2 dir - directory containing images to be compared. $NEWDEF"
-echo "-r - compare raw image files (do not blur) and report all differences"
+echo "-r - count every pixel with any RGB difference (default channel threshold: 10)"
 echo "-h - display options"
 echo "-s dir - directory containing web summary (default: $SUMMARY_DIR)"
-echo "-t tolerance - error tolerance (default: $TOLERANCE)"
+echo "-t tolerance - changed-pixel percentage tolerance (default: $TOLERANCE)"
 exit 0
 }
 
@@ -46,9 +46,9 @@ CHECK_DIR ()
 TOLERANCE=0.1
 
 CURDIR=`pwd`
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPOROOT:-$(cd -- "$CURDIR/../.." && pwd)}
-RAWFILES=
-BLURRING=on
+PIXEL_THRESHOLD=10
 BASEDIR=`basename $CURDIR`
 SUMMARY_DIR=Summary
 if [ "$BASEDIR" == "Firebot" ]; then
@@ -95,8 +95,7 @@ case $OPTION in
    fi
    ;;
   r)
-   RAWFILES=1
-   BLURRING=off
+   PIXEL_THRESHOLD=0
    ;;
   s)
    if [ "$INREPO" == "" ]; then
@@ -109,6 +108,18 @@ case $OPTION in
 esac
 done
 shift $(($OPTIND-1))
+
+if ! python3 -c 'from PIL import Image, ImageChops, ImageOps' >/dev/null 2>&1; then
+  echo "***warning: Image comparison requires Python 3 with Pillow." >&2
+  exit 1
+fi
+if [ "$TOLERANCE" == "" ]; then
+  TOLERANCE=0.1
+fi
+if ! [[ "$TOLERANCE" =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ ]]; then
+  echo "***warning: Image comparison tolerance must be a non-negative percentage." >&2
+  exit 1
+fi
 
 if [ "$INREPO" != "" ]; then
   NEW_DIR=$SUMMARY_DIR/images
@@ -159,7 +170,7 @@ IMAGE_DIFFS=$SUMMARY_DIR/image_differences
 echo " Reference directory: $REFERENCE_DIR"
 echo "Comparison directory: $NEW_DIR"
 echo "   Summary directory: $SUMMARY_DIR"
-echo "            Blurring: $BLURRING"
+echo " RGB channel threshold: $PIXEL_THRESHOLD"
 echo "           Tolerance: $TOLERANCE"
 
 # to flag image differences as fyi's, use the following line
@@ -168,16 +179,13 @@ echo "           Tolerance: $TOLERANCE"
 # to flag image differences as warning's, use the following line
 FYI=warning
 
-METRIC=rmse
-METRIC_LABEL="Root Mean Square Error"
+METRIC="changed pixels (%)"
+METRIC_LABEL="Changed pixels (%)"
 HAVE_USER_DIFFS=0
 HAVE_VER_DIFFS=0
 HAVE_USER_ERRORS=0
 HAVE_VER_ERRORS=0
 
-if [ "$TOLERANCE" == "" ]; then
-  TOLERANCE=0.1
-fi
 HEIGHT_UNCHANGED=200
 WIDTH_UNCHANGED=200
 HEIGHT_CHANGED=250
@@ -256,37 +264,18 @@ echo ""
 
 DIFFS=0
 IMAGE_ERRORS=0
-rm -f $NEW_DIR/$SUBDIR/blur*.png
 file_list=$DIFF_DIR/$SUBDIR/file_list
 rm -f $file_list
 for f in $NEW_DIR/$SUBDIR/*.png; do
-  FUZZ="-fuzz 1%"
-  FUZZ=
-
-  BLUR="-blur 0x2"
-
-  REDUCE="-channel B -depth 7 +channel"
-  REDUCE="-channel B -depth 7 "
-  REDUCE=
-
-  base=`basename $f`
-  blur_base=blur_$base
+  [[ -f "$f" ]] || continue
+  base=${f##*/}
   from_file=$REFERENCE_DIR/$base
-  blur_from_file=$REFERENCE_DIR/$blur_base
-  to_file=$NEW_DIR/$SUBDIR/$base
-  blur_to_file=$NEW_DIR/$SUBDIR/$blur_base
+  to_file=$f
   diff_file=$DIFF_DIR/$SUBDIR/$base
-  diff_file_changed=$DIFF_DIR/$SUBDIR/$base.changed
-  diff_file_metric=$DIFF_DIR/$SUBDIR/$base.metric
-  rm -f $diff_file $diff_file_changed $diff_file_metric
-  if [[ -e $from_file ]] && [[ -e $to_file ]]; then
-    if [ "$RAWFILES" != "" ]; then
-      cp $from_file $blur_from_file
-      cp $to_file $blur_to_file
-    else
-      convert $from_file $BLUR $REDUCE $blur_from_file
-      convert $to_file   $BLUR $REDUCE $blur_to_file
-    fi
+  diff_file_changed=$diff_file.changed
+  diff_file_metric=$diff_file.metric
+  rm -f "$diff_file" "$diff_file_changed" "$diff_file_metric"
+  if [[ -e "$from_file" ]] && [[ -e "$to_file" ]]; then
     from_info_file=$NEW_DIR/$SUBDIR/${base}_from.info
     to_info_file=$NEW_DIR/$SUBDIR/${base}_to.info
     if [[ "$INREPO" != "" ]] && [[ -x $PNGINFO ]]; then
@@ -298,23 +287,9 @@ for f in $NEW_DIR/$SUBDIR/*.png; do
       $PNGINFO $HTMLOPT ${from_file}      > $from_info_file
       $PNGINFO $HTMLOPT ${to_file}        > $to_info_file
     fi
-    diff=`compare -metric $METRIC $blur_from_file $blur_to_file $diff_file |& awk -F'('  '{printf $2}' | awk -F')' '{printf $1}i'`
-    composite $blur_from_file $blur_to_file -compose difference /tmp/diff.$$.png
-
-    convert /tmp/diff.$$.png -channel RGB -negate $diff_file
-    rm -f /tmp/diff.$$.png
-
-    rm -f $blur_from_file $blur_to_file
-    if [[ $diff == *"e"* ]]; then
-      diff=$(printf "%.6f" $diff)
-    fi
-    if [ "$RAWFILES" == "" ]; then
-      if (( $(echo "$diff < 0.01" | bc -l) )); then
-        diff=0
-      fi
-    fi
-    if [ "$diff" == "" ]; then
-      diff=0
+    if ! diff=$(python3 "$SCRIPT_DIR/compare_smv_images.py" "$from_file" "$to_file" "$diff_file" "$PIXEL_THRESHOLD"); then
+      echo "***$FYI: Could not compare $from_file and $to_file" >&2
+      exit 1
     fi
 
     echo $diff > $diff_file_metric
@@ -322,7 +297,7 @@ for f in $NEW_DIR/$SUBDIR/*.png; do
     if [[ "$diff" != "0" ]] && [[ ! $diff == *"e"* ]]; then
       iftest=`echo "${diff} > ${TOLERANCE}" | bc`
       if [ 1 -eq $iftest ]; then
-        echo "***$FYI: The image $base has changed. $METRIC error=$diff > $TOLERANCE"
+        echo "***$FYI: The image $base has changed. $diff% of pixels changed (tolerance: $TOLERANCE%)"
         touch $diff_file_changed
         IMAGE_ERRORS=$((IMAGE_ERRORS + 1))
       fi
@@ -604,15 +579,6 @@ cat << EOF >> $HTML_DIFF
 </table>
 EOF
 }
-
-# make sure the Imagemagic utility compare is on this system
-
-ABORT=
-notfound=`compare --version 2>&1 | tail -1 | grep "not found" | wc -l`
-if [ $notfound -ne 0 ]; then
-  echo "Image comparison program, compare, not in path"
-  exit
-fi
 
 #*** generate user guide differences
 
